@@ -46,6 +46,7 @@ import { TeacherMaterialDetail, TeacherMaterialForm } from './src/teacher/materi
 import { startTeacherReminders } from './src/teacher/reminders';
 import { useTeacher } from './src/teacher/store';
 import type { IconName } from './src/types';
+import { useWebBack } from './src/useWebBack';
 import { IconButton, useBarOptions, useColors } from './src/ui';
 
 const navRef = createNavigationContainerRef<any>();
@@ -115,6 +116,7 @@ export default function App() {
     }
   };
 
+  const trackHistory = useWebBack(navRef);
   const base = c.dark ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, primary: c.primary, background: c.bg, card: c.bg, text: c.text, border: c.border } };
   return (
@@ -122,7 +124,7 @@ export default function App() {
       {!studentReady || !teacherReady || !modeReady ? (
         <View style={{ flex: 1, justifyContent: 'center', backgroundColor: c.bg }}><ActivityIndicator color={c.primary} /></View>
       ) : !mode ? <ModeSetup /> : (
-        <NavigationContainer key={mode} theme={theme} ref={navRef} onReady={promptProfile}>
+        <NavigationContainer key={mode} theme={theme} ref={navRef} onReady={() => { promptProfile(); trackHistory(); }} onStateChange={trackHistory}>
           <Stack.Navigator screenOptions={{ headerShadowVisible: false, headerTitleStyle: { fontWeight: '800' } }}>
             {mode === 'teacher' ? (
               <Stack.Group>

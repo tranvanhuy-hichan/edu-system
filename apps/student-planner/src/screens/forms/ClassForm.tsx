@@ -3,14 +3,16 @@ import { useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { showAlert } from '../../dialog';
 import { DateTimeField } from '../../DateTimeField';
+import { weekOne } from '../../calendar';
 import { useStore } from '../../store';
+import { WeekPicker } from '../../WeekPicker';
 import { DAYS, fromHHMM, toHHMM } from '../../utils';
 import { Button, ErrorText, FormActions, FormCard, FormLabel, Header, Input, Pill, SubjectPicker, useColors, useS } from '../../ui';
 
 export default function ClassForm() {
   const { id, weekday: defDay } = (useRoute().params ?? {}) as { id?: string; weekday?: number };
   const nav = useNavigation<any>();
-  const { classes, subjects, addClass, updateClass } = useStore();
+  const { classes, subjects, semesters, currentSemesterId, settings, addClass, updateClass } = useStore();
   const s = useS();
   const c = useColors();
   const old = classes.find((x) => x.id === id);
@@ -20,9 +22,11 @@ export default function ClassForm() {
   const [weekday, setWeekday] = useState(old?.weekday ?? defDay ?? new Date().getDay() + 1);
   const [start, setStart] = useState(fromHHMM(old?.start ?? '07:30'));
   const [end, setEnd] = useState(fromHHMM(old?.end ?? '09:00'));
+  const [weeks, setWeeks] = useState<number[]>(old?.weeks ?? []);
   const [error, setError] = useState('');
 
   const sub = subjects.find((x) => x.id === subjectId);
+  const semester = semesters.find((x) => x.id === (sub?.semesterId ?? currentSemesterId));
   const color = sub?.color ?? '#6b7280';
   const mins = (end.getHours() * 60 + end.getMinutes()) - (start.getHours() * 60 + start.getMinutes());
   const durText = mins > 0 ? `${mins >= 60 ? `${Math.floor(mins / 60)} giờ ` : ''}${mins % 60 ? `${mins % 60} phút` : ''}`.trim() : '';
@@ -36,8 +40,11 @@ export default function ClassForm() {
   const submit = async () => {
     if (!subjectId) return setError('Vui lòng chọn môn học');
     if (mins <= 0) return setError('Giờ kết thúc phải sau giờ bắt đầu');
-    const data = { subjectId, room: room.trim(), weekday, start: toHHMM(start), end: toHHMM(end) };
-    const clash = classes.find((x) => x.id !== id && x.weekday === weekday && x.start < data.end && x.end > data.start);
+    const data = { subjectId, room: room.trim(), weekday, start: toHHMM(start), end: toHHMM(end), weeks: weeks.length ? weeks : undefined };
+    // Chỉ báo trùng với tiết cùng học kỳ và có ít nhất một tuần chung
+    const sameTerm = new Set(subjects.filter((x) => x.semesterId === semester?.id).map((x) => x.id));
+    const clash = classes.find((x) => x.id !== id && sameTerm.has(x.subjectId) && x.weekday === weekday && x.start < data.end && x.end > data.start
+      && (!data.weeks || !x.weeks?.length || x.weeks.some((w) => data.weeks!.includes(w))));
     if (clash) {
       const name = subjects.find((x) => x.id === clash.subjectId)?.name ?? 'một môn khác';
       return showAlert('Trùng giờ học', `Trùng với ${name} (${clash.start}–${clash.end}).`, [
@@ -75,6 +82,13 @@ export default function ClassForm() {
             );
           })}
         </View>
+      </FormCard>
+
+      <FormCard icon="calendar-number" title="Tuần học">
+        <WeekPicker value={weeks} total={settings.yearWeeks} onChange={setWeeks} />
+        {!weekOne(semester, semesters, settings.yearStarts) && semester && (
+          <Button icon="calendar-outline" title="Đặt năm học và ngày bắt đầu để tính tuần" variant="secondary" onPress={() => nav.navigate('SemesterForm', { id: semester.id })} />
+        )}
       </FormCard>
 
       <FormCard icon="time" title="Thời gian">

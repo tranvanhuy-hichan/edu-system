@@ -8,6 +8,7 @@ import { DateTimeField } from '../DateTimeField';
 import { useMode } from '../mode';
 import { ModeOptions } from '../mode-choice';
 import { sendTestSummary } from '../summary';
+import { yearLabel } from '../calendar';
 import { defaultSettings, profileComplete, useStore } from '../store';
 import { fromHHMM, toHHMM } from '../utils';
 import type { IconName } from '../types';
@@ -71,7 +72,7 @@ function ModeSettings() {
   return (
     <Group title="Chế độ sử dụng">
       <View style={{ padding: 12 }}>
-        <ModeOptions value={mode} onChange={(next) => {
+        <ModeOptions compact value={mode} onChange={(next) => {
           if (next === mode) return;
           showAlert(`Chuyển sang chế độ ${next === 'teacher' ? 'Giảng viên' : 'Sinh viên'}?`, 'Dữ liệu của cả hai chế độ đều được giữ nguyên.',
             [{ text: 'Hủy', style: 'cancel' }, { text: 'Chuyển', onPress: () => setMode(next) }]);
@@ -185,7 +186,7 @@ function StudentSettings() {
       </View>
 
       <ModeSettings />
-      <Group title="Hồ sơ & học kỳ">
+      <Group title="Hồ sơ & năm học">
         <Row
           icon="person-circle-outline"
           label={profile.name.trim() || 'Hồ sơ sinh viên'}
@@ -193,9 +194,15 @@ function StudentSettings() {
           onPress={() => nav.navigate('Profile')}
           right={!profileComplete(profile) ? <Icon name="alert-circle" size={20} color={c.warning} /> : undefined}
         />
-        <Row icon="school-outline" label="Học kỳ" hint={`${semester?.name ?? '—'} · ${semesters.length} học kỳ`} onPress={() => nav.navigate('SemesterList')} />
+        <Row icon="school-outline" label="Năm học" hint={semester?.year === undefined ? `${semester?.name ?? '—'} · chưa xếp năm học` : `${yearLabel(semester.year)} · đang dùng HK${semester.term}`} onPress={() => nav.navigate('SemesterList')} />
+        <Row icon="trophy-outline" label="Mục tiêu tốt nghiệp" hint="Tiến độ tín chỉ và GPA cần đạt" onPress={() => nav.navigate('Goal')} />
         <Row icon="ribbon-outline" label="Điểm tích lũy các kỳ trước" last onPress={() => nav.navigate('Prior')}
           hint={settings.prior ? `GPA ${settings.prior.gpa4.toFixed(2)} · ${settings.prior.credits} tín chỉ` : 'Dành cho sinh viên năm 2 trở đi'} />
+      </Group>
+
+      <Group title="Lịch học">
+        <Row icon="flag-outline" label="Nghỉ học ngày lễ" hint="Tết, Giỗ Tổ, 30/4, 1/5, 27/7, 2/9, 24/11..." last
+          right={<Switch accessibilityLabel="Nghỉ học ngày lễ" value={settings.skipHolidays} onValueChange={(v) => setSettings({ skipHolidays: v })} trackColor={{ true: c.primary, false: c.chip }} />} />
       </Group>
 
       <Group title="Giao diện">

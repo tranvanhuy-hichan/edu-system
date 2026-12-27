@@ -16,6 +16,8 @@ export type Semester = {
   name: string; // VD: "HK1 2025-2026"
   start?: string; // ISO
   end?: string; // ISO
+  year?: number; // năm bắt đầu năm học (2026 = 2026-2027); trống = dữ liệu cũ chưa xếp
+  term?: 1 | 2;
   archived: boolean;
 };
 
@@ -52,6 +54,7 @@ export type ClassItem = {
   id: string;
   subjectId: string;
   room: string;
+  weeks?: number[]; // tuần học trong năm học; trống = mọi tuần
   weekday: number; // 1 = Chủ nhật ... 7 = Thứ 7 (khớp expo-notifications)
   start: string; // HH:MM
   end: string;
@@ -105,6 +108,11 @@ export type Settings = {
   morningSummary: boolean;
   morningTime: string; // HH:MM
   aiModel: string; // mô hình Gemini dùng cho trợ lý AI
+  skipHolidays: boolean; // ngày nghỉ lễ thì không có tiết
+  yearWeeks: number; // số tuần của năm học
+  yearStarts?: Record<number, string>; // năm học → một ngày (ISO) trong tuần 1; trống thì tự suy ra
+  programCredits?: number; // tổng tín chỉ chương trình đào tạo
+  targetGpa4?: number;
   prior?: { gpa4: number; credits: number }; // tích lũy của các kỳ học trước, không nhập môn vào app
 };
 

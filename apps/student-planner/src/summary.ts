@@ -1,7 +1,8 @@
 import { AppState } from 'react-native';
 import { cancelSummaries, notifyNow, scheduleAt } from './notifications';
+import { meetsOn } from './calendar';
 import { useStore } from './store';
-import { dayKey, inSemester, pad } from './utils';
+import { pad } from './utils';
 
 const HORIZON_DAYS = 10; // hẹn trước 10 ngày (iOS giới hạn 64 thông báo đang chờ)
 
@@ -12,7 +13,7 @@ export function buildSummary(date: Date): { title: string; body: string } | unde
   if (!sem || sem.archived) return;
 
   const subs = new Map(st.subjects.filter((s) => s.semesterId === sem.id).map((s) => [s.id, s]));
-  const classes = st.classes.filter((c) => subs.has(c.subjectId) && c.weekday === date.getDay() + 1 && inSemester(dayKey(date), sem)).sort((a, b) => a.start.localeCompare(b.start));
+  const classes = st.classes.filter((c) => subs.has(c.subjectId) && meetsOn(c, date, sem, st.semesters, st.settings)).sort((a, b) => a.start.localeCompare(b.start));
   const from = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const open = st.deadlines.filter((d) => d.semesterId === sem.id && !d.done);
   const due = open.filter((d) => { const t = new Date(d.due).getTime(); return t >= from && t < from + 86400_000; }).sort((a, b) => a.due.localeCompare(b.due));

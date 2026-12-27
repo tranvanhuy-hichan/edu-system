@@ -1,6 +1,7 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLayoutEffect, useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { fmtWeeks, meetsOn } from '../../calendar';
 import { useStore } from '../../store';
 import { DAYS, dayKey, inSemester } from '../../utils';
 import { AbsentMeter, AttBtn, Button, confirm, IconButton, InfoRow, Section, useColors, useS, Header } from '../../ui';
@@ -32,11 +33,11 @@ export default function ClassDetail() {
     for (let i = 0; i < 420 && out.length < limit; i++) {
       const key = dayKey(d);
       if (semester?.start && key < dayKey(new Date(semester.start))) break;
-      if (d.getDay() + 1 === cls.weekday && inSemester(key, semester)) out.push(new Date(d));
+      if (meetsOn(cls, d, semester, semesters, settings)) out.push(new Date(d));
       d.setDate(d.getDate() - 1);
     }
     return out;
-  }, [cls?.weekday, semester?.start, semester?.end]);
+  }, [cls, semester, semesters, settings]);
   const range = [semester?.start, semester?.end].map((x) => (x ? new Date(x).toLocaleDateString('vi-VN') : undefined));
 
   if (!cls) return null;
@@ -54,6 +55,7 @@ export default function ClassDetail() {
 
       <View>
         <InfoRow icon="calendar" label="Thứ" value={`${DAYS.find((d) => d.v === cls.weekday)?.full} hằng tuần`} color={color} />
+        {!!cls.weeks?.length && <InfoRow icon="calendar-number" label="Tuần học" value={fmtWeeks(cls.weeks)} color={color} />}
         <InfoRow icon="time" label="Thời gian" value={`${cls.start} – ${cls.end} (${Math.floor(dur / 60) ? `${Math.floor(dur / 60)} giờ ` : ''}${dur % 60 ? `${dur % 60} phút` : ''})`.replace(' )', ')')} color={color} />
         <InfoRow icon="location" label="Phòng học" value={cls.room || 'Chưa có phòng'} color={color} />
         <InfoRow icon="person" label="Giảng viên" value={sub?.teacher || 'Chưa có giảng viên'} color={color} />

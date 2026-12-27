@@ -3,13 +3,15 @@ import { useLayoutEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MonthCalendar } from '../MonthCalendar';
-import { useScoped } from '../store';
+import { holidayName, meetsOn, weekNo, weekOne } from '../calendar';
+import { useScoped, useStore } from '../store';
 import type { IconName } from '../types';
 import { DAYS, dayKey, examName, inSemester, toHHMM, weekStart } from '../utils';
 import { Empty, FAB, Icon, ListRow, useColors, useS } from '../ui';
 
 export default function ScheduleScreen() {
   const { classes, subjects, semester, exams } = useScoped();
+  const { semesters, settings } = useStore();
   const insets = useSafeAreaInsets();
   const [adding, setAdding] = useState(false);
   const nav = useNavigation<any>();
@@ -30,9 +32,7 @@ export default function ScheduleScreen() {
     });
   }, [nav, c]);
 
-  const classesOn = (d: Date) => (inSemester(dayKey(d), semester)
-    ? classes.filter((x) => x.weekday === d.getDay() + 1).sort((a, b) => a.start.localeCompare(b.start))
-    : []);
+  const classesOn = (d: Date) => classes.filter((x) => meetsOn(x, d, semester, semesters, settings)).sort((a, b) => a.start.localeCompare(b.start));
   const examsOn = (d: Date) => exams.filter((x) => dayKey(new Date(x.date)) === dayKey(d)).sort((a, b) => a.date.localeCompare(b.date));
   const items = classesOn(date);
   const dayExams = examsOn(date);
@@ -40,6 +40,9 @@ export default function ScheduleScreen() {
   const info = DAYS.find((d) => d.v === weekday)!;
   const monday = weekStart(date);
   const todayKey = dayKey();
+  const first = weekOne(semester, semesters, settings.yearStarts);
+  const week = first ? weekNo(date, first) : 0;
+  const holiday = holidayName(dayKey(date));
   const add = (screen: string, params: object) => { setAdding(false); nav.navigate(screen, params); };
   const choices: { icon: IconName; label: string; screen: string; params: object }[] = [
     { icon: 'book-outline', label: 'Thêm tiết học', screen: 'ClassForm', params: { weekday } },
@@ -69,14 +72,15 @@ export default function ScheduleScreen() {
               })}
             </View>
             <MonthCalendar selected={date} onSelect={setDate}
-              markOf={(d) => ({ dots: classesOn(d).map((x) => subjects.find((q) => q.id === x.subjectId)?.color ?? c.muted), exam: examsOn(d).length > 0 })} />
+              markOf={(d) => ({ dots: classesOn(d).map((x) => subjects.find((q) => q.id === x.subjectId)?.color ?? c.muted), exam: examsOn(d).length > 0, holiday: !!holidayName(dayKey(d)) })} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, marginTop: 6, marginBottom: 2 }}>
               <Text style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.5, color: c.text }}>{info.full}, {date.getDate()}/{date.getMonth() + 1}</Text>
-              <Text style={[s.sub, { marginTop: 0 }]}>{items.length ? `${items.length} tiết học` : 'Không có tiết học'}{dayExams.length ? ` · ${dayExams.length} lịch thi` : ''}{dayKey(date) === todayKey ? ' · Hôm nay' : ''}</Text>
+              <Text style={[s.sub, { marginTop: 0 }]}>{items.length ? `${items.length} tiết học` : 'Không có tiết học'}{dayExams.length ? ` · ${dayExams.length} lịch thi` : ''}{dayKey(date) === todayKey ? ' · Hôm nay' : ''}{week > 0 ? ` · Tuần ${week}` : ''}</Text>
             </View>
+            {!!holiday && <Text style={[s.title, { color: c.danger, marginBottom: 6 }]}>{holiday}{settings.skipHolidays ? ' · nghỉ học' : ''}</Text>}
           </>
         }
-        ListEmptyComponent={dayExams.length ? undefined : <Empty icon="cafe-outline" text={inSemester(dayKey(date), semester) ? 'Bấm + để thêm tiết học hoặc lịch thi' : 'Ngày này nằm ngoài thời gian học kỳ'} />}
+        ListEmptyComponent={dayExams.length ? undefined : <Empty icon="cafe-outline" text={holiday && settings.skipHolidays ? 'Ngày nghỉ lễ' : inSemester(dayKey(date), semester) ? 'Bấm + để thêm tiết học hoặc lịch thi' : 'Ngày này nằm ngoài thời gian học kỳ'} />}
         ListFooterComponent={
           <>
             {dayExams.map((x) => (

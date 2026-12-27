@@ -9,10 +9,30 @@ const options = [
   { mode: 'teacher' as const, title: 'Giảng viên', icon: 'clipboard-outline' as const, points: ['Lịch dạy, điểm danh, sổ dạy học', 'Theo dõi và chấm bài nộp'] },
 ];
 
-/** Hai thẻ lớn để chọn chế độ; chạm là chọn (chưa áp dụng cho tới khi onChange xử lý) */
-export function ModeOptions({ value, onChange }: { value: PlannerMode | null; onChange: (mode: PlannerMode) => void }) {
+/** Chọn chế độ; chạm là chọn (chưa áp dụng cho tới khi onChange xử lý). `compact`: hai ô nằm ngang, không mô tả */
+export function ModeOptions({ value, onChange, compact }: { value: PlannerMode | null; onChange: (mode: PlannerMode) => void; compact?: boolean }) {
   const c = useColors();
   const s = useS();
+  if (compact)
+    return (
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {options.map((option) => {
+          const on = value === option.mode;
+          return (
+            <Pressable key={option.mode} accessibilityRole="button" accessibilityLabel={option.title}
+              accessibilityState={{ selected: on }} onPress={() => onChange(option.mode)}
+              style={({ pressed }) => ({
+                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11,
+                borderRadius: 10, borderWidth: 1, borderColor: on ? c.primary : c.border,
+                backgroundColor: on ? c.primarySoft : c.card, opacity: pressed ? 0.8 : 1,
+              })}>
+              <Icon name={option.icon} size={18} color={on ? c.primary : c.muted} />
+              <Text numberOfLines={1} style={{ color: on ? c.primary : c.text, fontWeight: '700', fontSize: 14 }}>{option.title}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
   return (
     <View style={{ gap: 10 }}>
       {options.map((option) => {

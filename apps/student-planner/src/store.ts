@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { deleteFile, deleteImage } from './images';
 import { cancelNotif, notifyNow, scheduleAt, scheduleClass, scheduleDeadline } from './notifications';
 import type { AiNote, Attendance, AttendanceStatus, ChecklistItem, ClassItem, Deadline, Exam, FocusDay, GradeColumn, Note, Profile, Semester, Settings, Subject } from './types';
+import { academicYear, semesterName } from './calendar';
 import { dayKey, EXAM_KINDS, inSemester } from './utils';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -21,6 +22,8 @@ export const defaultSettings: Settings = {
   morningSummary: true,
   morningTime: '06:30',
   aiModel: 'gemini-3.8-flash',
+  skipHolidays: true,
+  yearWeeks: 40,
 };
 
 export const emptyProfile: Profile = { name: '', studentId: '', school: '', className: '' };
@@ -28,6 +31,13 @@ export const emptyProfile: Profile = { name: '', studentId: '', school: '', clas
 export const profileComplete = (p: Profile) => !!p.school.trim() && !!p.className.trim();
 
 const newSemester = (name = 'Học kỳ hiện tại'): Semester => ({ id: uid(), name, archived: false });
+/** Học kỳ đầu tiên của máy mới: xếp sẵn vào năm học và kỳ đang diễn ra */
+const currentTerm = (): Semester => {
+  const now = new Date();
+  const year = academicYear(now);
+  const term = now.getMonth() >= 6 ? 1 : 2;
+  return { ...newSemester(semesterName(year, term)), year, term };
+};
 
 /** Đưa dữ liệu cũ (hoặc từ bản sao lưu cũ) về cấu trúc hiện tại: học kỳ, cột điểm, checklist, ảnh */
 function normalizeData(d: any) {
@@ -59,6 +69,7 @@ function normalizeData(d: any) {
 }
 
 type NewClass = Omit<ClassItem, 'id' | 'notifId'>;
+type SemesterData = Pick<Semester, 'name' | 'start' | 'end' | 'year' | 'term'>;
 type NewDeadline = Omit<Deadline, 'id' | 'done' | 'notifId' | 'semesterId'>;
 type NewExam = Omit<Exam, 'id' | 'semesterId' | 'notifIds'>;
 type NoteInput = Pick<Note, 'title' | 'body' | 'subjectId' | 'checklist' | 'images' | 'files'> & { id?: string };
@@ -66,8 +77,8 @@ type NoteInput = Pick<Note, 'title' | 'body' | 'subjectId' | 'checklist' | 'imag
 type Data = ReturnType<typeof normalizeData>;
 
 type State = Data & {
-  addSemester: (name: string, start?: string, end?: string) => Promise<string>;
-  updateSemester: (id: string, p: Partial<Pick<Semester, 'name' | 'start' | 'end'>>) => void;
+  addSemester: (data: SemesterData) => Promise<string>;
+  updateSemester: (id: string, p: Partial<SemesterData>) => void;
   setCurrentSemester: (id: string) => Promise<void>;
   archiveSemester: (id: string, archived: boolean) => Promise<void>;
   removeSemester: (id: string) => Promise<void>;
@@ -107,7 +118,7 @@ type State = Data & {
   resetAll: () => Promise<void>;
 };
 
-const initialSemester = newSemester();
+const initialSemester = currentTerm();
 
 export const useStore = create<State>()(
   persist(
@@ -161,8 +172,8 @@ export const useStore = create<State>()(
         exams: [],
         settings: defaultSettings,
 
-        addSemester: async (name, start, end) => {
-          const sem: Semester = { id: uid(), name, start, end, archived: false };
+        addSemester: async (data) => {
+          const sem: Semester = { id: uid(), ...data, archived: false };
           set((s) => ({ semesters: [...s.semesters, sem] }));
           await get().setCurrentSemester(sem.id); // học kỳ mới được chọn luôn
           return sem.id;
@@ -384,7 +395,7 @@ export const useStore = create<State>()(
           await Promise.all([...st.classes, ...st.deadlines].map((x) => cancelNotif(x.notifId)));
           await Promise.all(st.exams.flatMap((x) => x.notifIds ?? []).map(cancelNotif));
           st.notes.forEach((n) => { n.images.forEach(deleteImage); n.files.forEach(deleteFile); });
-          const sem = newSemester();
+          const sem = currentTerm();
           set({ semesters: [sem], currentSemesterId: sem.id, profile: emptyProfile, subjects: [], classes: [], deadlines: [], notes: [], attendance: [], exams: [], focus: {}, settings: defaultSettings });
         },
       };

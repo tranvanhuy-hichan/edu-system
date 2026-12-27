@@ -2,12 +2,14 @@ import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { MonthCalendar } from '../MonthCalendar';
-import { useScoped } from '../store';
-import { DAYS, dayKey, fmtDateTime, inSemester, PRIORITIES } from '../utils';
+import { holidayName, meetsOn } from '../calendar';
+import { useScoped, useStore } from '../store';
+import { DAYS, dayKey, fmtDateTime, PRIORITIES } from '../utils';
 import { Empty, ListRow, Section, useColors, useS } from '../ui';
 
 export default function CalendarScreen() {
   const { classes, deadlines, subjects, semester, exams } = useScoped();
+  const { semesters, settings } = useStore();
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
@@ -18,9 +20,7 @@ export default function CalendarScreen() {
 
   const selKey = dayKey(selected);
   const selDeadlines = (byDay[selKey] ?? []).sort((a, b) => a.due.localeCompare(b.due));
-  const classesOn = (d: Date) => (inSemester(dayKey(d), semester)
-    ? classes.filter((x) => x.weekday === d.getDay() + 1).sort((a, b) => a.start.localeCompare(b.start))
-    : []);
+  const classesOn = (d: Date) => classes.filter((x) => meetsOn(x, d, semester, semesters, settings)).sort((a, b) => a.start.localeCompare(b.start));
   const selClasses = classesOn(selected);
   const markOf = (d: Date) => {
     const due = byDay[dayKey(d)] ?? [];
@@ -28,6 +28,7 @@ export default function CalendarScreen() {
     return {
       dots: classesOn(d).map((x) => subjects.find((q) => q.id === x.subjectId)?.color ?? c.muted),
       bar: due.length ? (open ? PRIORITIES[open.priority].color : c.muted) : undefined,
+      holiday: !!holidayName(dayKey(d)),
       exam: exams.some((x) => dayKey(new Date(x.date)) === dayKey(d)),
     };
   };
@@ -35,8 +36,9 @@ export default function CalendarScreen() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       <MonthCalendar selected={selected} onSelect={setSelected} markOf={markOf} />
-      <Text style={[s.sub, { marginTop: 0 }]}>Chấm tròn: môn học · Vạch ngang: bài tập đến hạn · Viền đỏ: có thi</Text>
+      <Text style={[s.sub, { marginTop: 0 }]}>Chấm tròn: môn học · Vạch ngang: bài tập đến hạn · Viền đỏ: có thi · Số đỏ: ngày lễ</Text>
 
+      {!!holidayName(selKey) && <Text style={[s.title, { color: c.danger, marginTop: 8 }]}>{holidayName(selKey)}</Text>}
       <Section text={`Bài tập ngày ${selected.toLocaleDateString('vi-VN')}`} />
       {selDeadlines.length === 0 && <Empty text="Không có bài tập" />}
       {selDeadlines.map((d, i) => (

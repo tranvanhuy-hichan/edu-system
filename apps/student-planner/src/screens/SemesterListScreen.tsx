@@ -1,6 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { Pressable, SectionList, Text, View } from 'react-native';
+import { academicYear, yearLabel } from '../calendar';
 import { useStore } from '../store';
+import type { Semester } from '../types';
 import { computeAvg, cumulative, rank } from '../utils';
 import { Empty, FAB, Icon, ListRow, Pill, useColors, useS } from '../ui';
 
@@ -14,13 +16,59 @@ export default function SemesterListScreen() {
   const c = useColors();
 
   const cum = cumulative(subjects, prior);
-  const sorted = [...semesters].sort((a, b) => Number(a.archived) - Number(b.archived) || (b.start ?? '').localeCompare(a.start ?? ''));
+  // Dữ liệu cũ chưa có năm học đứng đầu để người dùng xếp; còn lại gom theo năm, mới nhất trước
+  const unplaced = semesters.filter((x) => x.year === undefined);
+  const years = [...new Set(semesters.flatMap((x) => (x.year === undefined ? [] : [x.year])))].sort((a, b) => b - a);
+  const sections: { key: string; year?: number; data: Semester[] }[] = [
+    ...(unplaced.length ? [{ key: 'none', data: unplaced }] : []),
+    ...years.map((year) => ({ key: String(year), year, data: semesters.filter((x) => x.year === year).sort((a, b) => a.term! - b.term!) })),
+  ];
+
+  /** Kỳ trống kế tiếp sau học kỳ mới nhất */
+  const nextSlot = () => {
+    if (!years.length) return { year: academicYear(new Date()), term: 1 };
+    const terms = semesters.filter((x) => x.year === years[0]).map((x) => x.term);
+    return terms.includes(2) ? { year: years[0] + 1, term: 1 } : { year: years[0], term: 2 };
+  };
 
   return (
     <View style={s.screen}>
-      <FlatList
+      <SectionList
         contentContainerStyle={s.pad}
-        data={sorted}
+        sections={sections}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) => {
+          if (section.year === undefined)
+            return (
+              <View style={{ marginTop: 14 }}>
+                <Text style={[s.title, { color: c.danger }]}>Chưa xếp năm học</Text>
+                <Text style={s.sub}>Bấm vào học kỳ để chọn năm học. Dữ liệu được giữ nguyên.</Text>
+              </View>
+            );
+          const g = computeAvg(subjects.filter((q) => section.data.some((x) => x.id === q.semesterId)));
+          const gpa = g.final.credits ? g.final : g.provisional;
+          return (
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 14 }}>
+              <Text style={s.title}>Năm học {yearLabel(section.year)}</Text>
+              {gpa.credits > 0 && <Text style={s.sub}>GPA năm {gpa.avg4.toFixed(2)}</Text>}
+            </View>
+          );
+        }}
+        renderSectionFooter={({ section }) => {
+          const year = section.year;
+          if (year === undefined) return null;
+          const missing = ([1, 2] as const).filter((t) => !section.data.some((x) => x.term === t));
+          return (
+            <>
+              {missing.map((term) => (
+                <Pressable key={term} accessibilityRole="button" onPress={() => nav.navigate('SemesterForm', { year, term })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12 }}>
+                  <Icon name="add-circle-outline" size={20} color={c.primary} />
+                  <Text style={{ color: c.primary, fontWeight: '700' }}>Thêm học kỳ {term}</Text>
+                </Pressable>
+              ))}
+            </>
+          );
+        }}
         keyExtractor={(x) => x.id}
         ListHeaderComponent={
           <View style={{ marginBottom: 8, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: c.border }}>
@@ -35,24 +83,28 @@ export default function SemesterListScreen() {
                 <Text style={[s.sub, { marginTop: 6 }]}>Nhập điểm cho các môn học để tính điểm trung bình.</Text>
               )}
             </View>
-            <Text style={[s.sub, { marginTop: 2 }]}>{semesters.length} học kỳ · {subjects.length} môn học{cum.credits ? ` · ${cum.credits} tín chỉ` : ''}{cum.app.credits ? ` · Hệ 10${prior ? ' (kỳ trong app)' : ''}: ${cum.app.avg10.toFixed(2)}` : ''}</Text>
+            <Text style={[s.sub, { marginTop: 2 }]}>{years.length ? `${years.length} năm học · ` : ''}{semesters.length} học kỳ · {subjects.length} môn học{cum.credits ? ` · ${cum.credits} tín chỉ` : ''}{cum.app.credits ? ` · Hệ 10${prior ? ' (kỳ trong app)' : ''}: ${cum.app.avg10.toFixed(2)}` : ''}</Text>
             <Pressable accessibilityRole="button" onPress={() => nav.navigate('Prior')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
               <Icon name={prior ? 'create-outline' : 'add-circle-outline'} size={18} color={c.primary} />
               <Text style={{ flex: 1, color: c.primary, fontWeight: '700', fontSize: 13 }}>
                 {prior ? `Các kỳ trước: ${prior.gpa4.toFixed(2)} · ${prior.credits} tín chỉ` : 'Nhập điểm tích lũy các kỳ đã học trước'}
               </Text>
             </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => nav.navigate('Goal')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
+              <Icon name="trophy-outline" size={18} color={c.primary} />
+              <Text style={{ flex: 1, color: c.primary, fontWeight: '700', fontSize: 13 }}>Mục tiêu tốt nghiệp và tiến độ tín chỉ</Text>
+            </Pressable>
           </View>
         }
         ListEmptyComponent={<Empty icon="school-outline" text="Chưa có học kỳ nào" />}
-        renderItem={({ item: x, index }) => {
+        renderItem={({ item: x, index, section }) => {
           const subs = subjects.filter((q) => q.semesterId === x.id);
           const g = computeAvg(subs);
           const gpa = g.final.credits ? g.final : g.provisional;
           const isCur = x.id === currentSemesterId;
           const range = [fmt(x.start), fmt(x.end)].filter(Boolean).join(' – ');
           return (
-            <ListRow last={index === sorted.length - 1} onPress={() => nav.navigate('SemesterForm', { id: x.id })}>
+            <ListRow last={index === section.data.length - 1} onPress={() => nav.navigate('SemesterForm', { id: x.id })}>
               <Pressable
                 hitSlop={10}
                 disabled={x.archived}
@@ -77,7 +129,7 @@ export default function SemesterListScreen() {
           );
         }}
       />
-      <FAB bottom={28} onPress={() => nav.navigate('SemesterForm', {})} />
+      <FAB bottom={28} onPress={() => nav.navigate('SemesterForm', nextSlot())} />
     </View>
   );
 }

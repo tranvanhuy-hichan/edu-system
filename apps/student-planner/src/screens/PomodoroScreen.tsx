@@ -152,8 +152,8 @@ export default function PomodoroScreen() {
         <View style={{ height: 6 }} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 2 }}><Button icon={running ? 'pause' : 'play'} title={running ? 'Tạm dừng' : 'Bắt đầu'} onPress={running ? pause : start} /></View>
-          <View style={{ flex: 1 }}><Button icon="refresh" title="Đặt lại" color={c.muted} onPress={() => switchTo(mode)} /></View>
-          {running && <View style={{ flex: 1 }}><Button icon="play-skip-forward" title="Bỏ qua" color={c.warning} onPress={() => switchTo(mode === 'work' ? 'short' : 'work')} /></View>}
+          <View style={{ flex: 1 }}><Button icon={running ? undefined : 'refresh'} title="Đặt lại" color={c.muted} onPress={() => switchTo(mode)} /></View>
+          {running && <View style={{ flex: 1 }}><Button title="Bỏ qua" color={c.warning} onPress={() => switchTo(mode === 'work' ? 'short' : 'work')} /></View>}
         </View>
 
         <Section text="Thống kê" />

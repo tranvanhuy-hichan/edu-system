@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MonthCalendar } from '../MonthCalendar';
@@ -16,6 +16,19 @@ export default function ScheduleScreen() {
   const s = useS();
   const c = useColors();
   const [date, setDate] = useState(() => new Date());
+
+  // Nút về hôm nay nằm trên tiêu đề nên cuộn đi đâu cũng bấm được
+  useLayoutEffect(() => {
+    nav.setOptions({
+      headerRight: () => (
+        <Pressable accessibilityRole="button" accessibilityLabel="Về hôm nay" onPress={() => setDate(new Date())} hitSlop={8}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, marginRight: 20, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, backgroundColor: c.primarySoft, opacity: pressed ? 0.7 : 1 })}>
+          <Icon name="today-outline" size={16} color={c.primary} />
+          <Text style={{ color: c.primary, fontWeight: '700', fontSize: 13 }}>Hôm nay</Text>
+        </Pressable>
+      ),
+    });
+  }, [nav, c]);
 
   const classesOn = (d: Date) => (inSemester(dayKey(d), semester)
     ? classes.filter((x) => x.weekday === d.getDay() + 1).sort((a, b) => a.start.localeCompare(b.start))

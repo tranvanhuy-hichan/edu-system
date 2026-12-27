@@ -13,7 +13,7 @@ export function MonthCalendar({ selected, onSelect, markOf }: { selected: Date; 
   const c = useColors();
   const [month, setMonth] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
   // Chọn ngày ở nơi khác (dải tuần) thì lịch lật theo tháng của ngày đó
-  useEffect(() => { setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1)); }, [dayKey(selected)]);
+  useEffect(() => { setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1)); }, [selected]);
 
   const y = month.getFullYear(), m = month.getMonth();
   const offset = (new Date(y, m, 1).getDay() + 6) % 7; // tuần bắt đầu từ thứ hai

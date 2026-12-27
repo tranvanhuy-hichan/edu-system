@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { profileComplete, useScoped, useStore } from '../store';
 import type { IconName } from '../types';
-import { dayKey, examName, fmtCountdown, fmtMinutes, focusStreak, PRIORITIES, timeLeft, toHHMM, weekStart } from '../utils';
+import { dayKey, examName, fmtCountdown, fmtMinutes, focusStreak, inSemester, PRIORITIES, timeLeft, toHHMM, weekStart } from '../utils';
 import { Empty, Icon, IconButton, ListRow, Pill, Section, useColors, useS } from '../ui';
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
@@ -23,7 +23,7 @@ export default function TodayScreen() {
 
   const hhmm = toHHMM(now);
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const todayClasses = classes.filter((x) => x.weekday === now.getDay() + 1).sort((a, b) => a.start.localeCompare(b.start));
+  const todayClasses = classes.filter((x) => x.weekday === now.getDay() + 1 && inSemester(dayKey(now), semester)).sort((a, b) => a.start.localeCompare(b.start));
   const current = todayClasses.find((x) => x.start <= hhmm && hhmm < x.end);
   const next = current ?? todayClasses.find((x) => x.start > hhmm);
   const sub = (id: string) => subjects.find((x) => x.id === id);

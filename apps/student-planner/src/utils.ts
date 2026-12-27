@@ -1,4 +1,4 @@
-import type { DeadlineType, Exam, ExamKind, GradeColumn, IconName, Priority, Subject } from './types';
+import type { DeadlineType, Exam, ExamKind, GradeColumn, IconName, Priority, Semester, Subject } from './types';
 
 export const DAYS = [
   { label: 'T2', full: 'Thứ hai', v: 2 },
@@ -40,6 +40,10 @@ export const fromHHMM = (t: string) => {
 };
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** Ngày (YYYY-MM-DD) có nằm trong thời gian học kỳ không; chưa đặt mốc nào thì phía đó không giới hạn */
+export const inSemester = (day: string, sem?: Pick<Semester, 'start' | 'end'>) =>
+  (!sem?.start || day >= dayKey(new Date(sem.start))) && (!sem?.end || day <= dayKey(new Date(sem.end)));
 
 export const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });

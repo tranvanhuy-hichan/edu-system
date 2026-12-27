@@ -2,8 +2,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLayoutEffect, useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useStore } from '../../store';
-import { dayKey } from '../../utils';
-import { DAYS } from '../../utils';
+import { DAYS, dayKey, inSemester } from '../../utils';
 import { AbsentMeter, AttBtn, Button, confirm, IconButton, InfoRow, Section, useColors, useS, Header } from '../../ui';
 
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
@@ -11,7 +10,7 @@ const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 export default function ClassDetail() {
   const { id } = useRoute().params as { id: string };
   const nav = useNavigation<any>();
-  const { classes, subjects, settings, removeClass, attendance, setAttendance } = useStore();
+  const { classes, subjects, semesters, settings, removeClass, attendance, setAttendance } = useStore();
   const s = useS();
   const c = useColors();
   const cls = classes.find((x) => x.id === id);
@@ -21,16 +20,24 @@ export default function ClassDetail() {
     nav.setOptions({ headerRight: () => <IconButton name="create-outline" color={c.primary} size={24} onPress={() => nav.navigate('ClassForm', { id })} /> });
   }, [nav, id, c]);
 
-  // 6 buổi gần nhất (tính cả hôm nay) rơi vào thứ của tiết học này
+  const semester = semesters.find((x) => x.id === sub?.semesterId);
+  // Các buổi đã tới ngày (tính cả hôm nay) trong thời gian học kỳ, mới nhất trước.
+  // Chưa đặt ngày bắt đầu thì không biết đếm từ đâu, chỉ hiện 6 buổi gần nhất.
   const dates = useMemo(() => {
     const out: Date[] = [];
+    if (!cls) return out;
     const d = new Date();
-    for (let i = 0; i < 70 && out.length < 6; i++) {
-      if (cls && d.getDay() + 1 === cls.weekday) out.push(new Date(d));
+    if (semester?.end && new Date(semester.end) < d) d.setTime(new Date(semester.end).getTime());
+    const limit = semester?.start ? 60 : 6;
+    for (let i = 0; i < 420 && out.length < limit; i++) {
+      const key = dayKey(d);
+      if (semester?.start && key < dayKey(new Date(semester.start))) break;
+      if (d.getDay() + 1 === cls.weekday && inSemester(key, semester)) out.push(new Date(d));
       d.setDate(d.getDate() - 1);
     }
     return out;
-  }, [cls?.weekday]);
+  }, [cls?.weekday, semester?.start, semester?.end]);
+  const range = [semester?.start, semester?.end].map((x) => (x ? new Date(x).toLocaleDateString('vi-VN') : undefined));
 
   if (!cls) return null;
   const color = sub?.color ?? '#6b7280';
@@ -56,8 +63,14 @@ export default function ClassDetail() {
       {/* Điểm danh */}
       <Section text="Điểm danh" />
       {sub && (sub.maxAbsent ?? 0) > 0 && (
-        <AbsentMeter absent={attendance.filter((a) => a.subjectId === sub.id && a.status === 'absent').length} max={sub.maxAbsent!} />
+        <AbsentMeter absent={attendance.filter((a) => a.subjectId === sub.id && a.status === 'absent' && inSemester(a.date, semester)).length} max={sub.maxAbsent!} />
       )}
+      {semester && (!semester.start || !semester.end) ? (
+        <Button icon="calendar-outline" title="Đặt ngày bắt đầu và kết thúc học kỳ" variant="secondary" onPress={() => nav.navigate('SemesterForm', { id: semester.id })} />
+      ) : (
+        !!range[0] && <Text style={s.sub}>Điểm danh từ {range[0]} đến {range[1]}</Text>
+      )}
+      {dates.length === 0 && <Text style={[s.sub, { marginTop: 8 }]}>Chưa có buổi nào trong thời gian học kỳ.</Text>}
       {dates.map((d, i) => {
         const key = dayKey(d);
         const rec = attendance.find((a) => a.classId === cls.id && a.date === key);

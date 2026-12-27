@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useStore } from '../../store';
 import type { GradeColumn } from '../../types';
-import { DAYS, letterOf, neededAverage, PRIORITIES, subjectResult, timeLeft } from '../../utils';
+import { DAYS, letterOf, inSemester, neededAverage, PRIORITIES, subjectResult, timeLeft } from '../../utils';
 import { AbsentMeter, Button, confirm, Empty, Header, Icon, IconButton, ListRow, Pill, Section, useColors, useS } from '../../ui';
 
 /** Ô nhập điểm của một cột; lưu khi rời khỏi ô, để trống = chưa có điểm */
@@ -36,7 +36,7 @@ function ScoreInput({ value, onCommit }: { value?: number; onCommit: (v: number 
 export default function SubjectDetail() {
   const { id } = useRoute().params as { id: string };
   const nav = useNavigation<any>();
-  const { subjects, classes, deadlines, notes, attendance, removeSubject, updateSubject } = useStore();
+  const { semesters, subjects, classes, deadlines, notes, attendance, removeSubject, updateSubject } = useStore();
   const s = useS();
   const c = useColors();
   const sub = subjects.find((x) => x.id === id);
@@ -49,8 +49,10 @@ export default function SubjectDetail() {
   const myClasses = classes.filter((x) => x.subjectId === id).sort((a, b) => DAYS.findIndex((d) => d.v === a.weekday) - DAYS.findIndex((d) => d.v === b.weekday) || a.start.localeCompare(b.start));
   const myDeadlines = deadlines.filter((x) => x.subjectId === id && !x.done).sort((a, b) => a.due.localeCompare(b.due));
   const myNotes = notes.filter((x) => x.subjectId === id);
-  const absentCount = attendance.filter((a) => a.subjectId === id && a.status === 'absent').length;
-  const presentCount = attendance.filter((a) => a.subjectId === id && a.status === 'present').length;
+  const semester = semesters.find((x) => x.id === sub.semesterId);
+  const marks = attendance.filter((a) => a.subjectId === id && inSemester(a.date, semester));
+  const absentCount = marks.filter((a) => a.status === 'absent').length;
+  const presentCount = marks.filter((a) => a.status === 'present').length;
   const res = subjectResult(sub);
   const totalW = sub.grades.reduce((a, g) => a + g.weight, 0);
   const setScore = (gid: string, v: number | undefined) =>

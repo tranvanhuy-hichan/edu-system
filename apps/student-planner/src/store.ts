@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { deleteFile, deleteImage } from './images';
 import { cancelNotif, notifyNow, scheduleAt, scheduleClass, scheduleDeadline } from './notifications';
 import type { AiNote, Attendance, AttendanceStatus, ChecklistItem, ClassItem, Deadline, Exam, FocusDay, GradeColumn, Note, Profile, Semester, Settings, Subject } from './types';
-import { dayKey, EXAM_KINDS } from './utils';
+import { dayKey, EXAM_KINDS, inSemester } from './utils';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -325,7 +325,8 @@ export const useStore = create<State>()(
           const sub = get().subjects.find((x) => x.id === subjectId);
           const max = sub?.maxAbsent ?? 0;
           if (status !== 'absent' || !sub || max <= 0) return;
-          const absent = get().attendance.filter((x) => x.subjectId === subjectId && x.status === 'absent').length;
+          const semester = get().semesters.find((x) => x.id === sub.semesterId);
+          const absent = get().attendance.filter((x) => x.subjectId === subjectId && x.status === 'absent' && inSemester(x.date, semester)).length;
           if (absent >= max) notifyNow('Đã chạm giới hạn buổi vắng', `${sub.name}: đã vắng ${absent}/${max} buổi. Hãy cẩn thận!`).catch(() => {});
           else if (absent === max - 1) notifyNow('Sắp hết số buổi được vắng', `${sub.name}: đã vắng ${absent}/${max} buổi, chỉ còn 1 buổi.`).catch(() => {});
         },

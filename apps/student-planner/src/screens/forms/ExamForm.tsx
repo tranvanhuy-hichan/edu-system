@@ -11,7 +11,7 @@ const rid = () => Math.random().toString(36).slice(2, 9);
 const at = (days: number, h = 7, m = 30) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d; };
 
 export default function ExamForm() {
-  const { id } = (useRoute().params ?? {}) as { id?: string };
+  const { id, date: day } = (useRoute().params ?? {}) as { id?: string; date?: string };
   const nav = useNavigation<any>();
   const { exams, subjects, addExam, updateExam } = useStore();
   const s = useS();
@@ -21,7 +21,7 @@ export default function ExamForm() {
   const [subjectId, setSubjectId] = useState(old?.subjectId);
   const [kind, setKind] = useState<ExamKind>(old?.kind ?? 'midterm');
   const [title, setTitle] = useState(old?.title ?? '');
-  const [date, setDate] = useState(old ? new Date(old.date) : at(7));
+  const [date, setDate] = useState(() => (old ? new Date(old.date) : day ? new Date(`${day}T07:30`) : at(7)));
   const [duration, setDuration] = useState(old?.durationMin ?? 90);
   const [room, setRoom] = useState(old?.room ?? '');
   const [seat, setSeat] = useState(old?.seatNumber ?? '');

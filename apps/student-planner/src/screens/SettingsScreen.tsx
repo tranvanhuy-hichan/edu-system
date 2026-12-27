@@ -345,7 +345,18 @@ function StudentSettings() {
           right={<Icon name={showImport ? 'chevron-up' : 'chevron-down'} size={18} color={c.muted} />} />
         {showImport && (
           <View style={{ padding: 14, paddingTop: 4 }}>
-            <Input placeholder="Dán nội dung bản sao lưu vào đây..." value={importText} onChangeText={setImportText} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
+            <Button icon="document-outline" title="Chọn tệp sao lưu (.json)" variant="secondary" onPress={async () => {
+              try {
+                const text = await pickBackupText();
+                if (text === undefined) return;
+                confirm('Thay thế toàn bộ dữ liệu hiện tại?', async () => {
+                  const err = await importData(text.trim());
+                  if (!err) setShowImport(false);
+                  showAlert(err ? 'Không khôi phục được' : 'Đã khôi phục dữ liệu', err ?? undefined);
+                }, 'Khôi phục');
+              } catch { showAlert('Không đọc được tệp', 'Hãy chọn tệp .json của Planner.'); }
+            }} />
+            <Input placeholder="Hoặc dán nội dung bản sao lưu vào đây..." value={importText} onChangeText={setImportText} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
             <Button
               icon="checkmark"
               title="Khôi phục"

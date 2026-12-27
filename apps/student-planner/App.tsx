@@ -29,6 +29,7 @@ import QuizScreen from './src/screens/QuizScreen';
 import ExamDetail from './src/screens/details/ExamDetail';
 import ExamForm from './src/screens/forms/ExamForm';
 import { loadApiKey } from './src/ai';
+import { SemesterPicker } from './src/SemesterPicker';
 import GoalScreen from './src/screens/GoalScreen';
 import PriorForm from './src/screens/forms/PriorForm';
 import ProfileForm from './src/screens/forms/ProfileForm';
@@ -57,6 +58,9 @@ const tab = (on: IconName, off: IconName) => ({
   ),
 });
 
+// Nút đổi học kỳ ở góc phải tiêu đề
+const semesterButton = () => <SemesterPicker />;
+
 // Tiêu đề biểu mẫu: "Thêm ..." khi tạo mới, "Sửa ..." khi có id
 const form = (what: string) => ({ route }: { route: { params?: object } }) => ({
   title: `${(route.params as { id?: string } | undefined)?.id ? 'Sửa' : 'Thêm'} ${what}`,
@@ -70,9 +74,9 @@ function Tabs() {
     <Tab.Navigator screenOptions={barOptions}>
       <Tab.Screen name="Hôm nay" component={TodayScreen} options={{ ...tab('home', 'home-outline'), headerShown: false }} />
       <Tab.Screen name="Lịch học" component={ScheduleScreen} options={tab('calendar', 'calendar-outline')} />
-      <Tab.Screen name="Deadline" component={DeadlineScreen} options={{ ...tab('alarm', 'alarm-outline'), title: 'Bài tập' }} />
-      <Tab.Screen name="Ghi chú" component={NotesScreen} options={tab('document-text', 'document-text-outline')} />
-      <Tab.Screen name="SubjectList" component={SubjectListScreen} options={{ ...tab('library', 'library-outline'), title: 'Môn học & điểm', tabBarLabel: 'Môn học' }} />
+      <Tab.Screen name="Deadline" component={DeadlineScreen} options={{ ...tab('alarm', 'alarm-outline'), title: 'Bài tập', headerRight: semesterButton }} />
+      <Tab.Screen name="Ghi chú" component={NotesScreen} options={{ ...tab('document-text', 'document-text-outline'), headerRight: semesterButton }} />
+      <Tab.Screen name="SubjectList" component={SubjectListScreen} options={{ ...tab('library', 'library-outline'), title: 'Môn học', headerRight: semesterButton }} />
       {/* Ẩn khỏi thanh dưới, mở từ trang chủ. Vẫn là tab để đồng hồ tiếp tục chạy khi chuyển màn hình */}
       <Tab.Screen name="Pomodoro" component={PomodoroScreen} options={({ navigation }) => ({
         title: 'Tập trung',
@@ -143,8 +147,8 @@ export default function App() {
             ) : (
               <Stack.Group>
                 <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
-                <Stack.Screen name="Lịch" component={CalendarScreen} options={{ title: 'Lịch tháng' }} />
-                <Stack.Screen name="ExamList" component={ExamListScreen} options={{ title: 'Lịch thi' }} />
+                <Stack.Screen name="Lịch" component={CalendarScreen} options={{ title: 'Lịch tháng', headerRight: semesterButton }} />
+                <Stack.Screen name="ExamList" component={ExamListScreen} options={{ title: 'Lịch thi', headerRight: semesterButton }} />
                 <Stack.Screen name="ExamDetail" component={ExamDetail} options={{ title: 'Chi tiết kỳ thi' }} />
                 <Stack.Screen name="ExamForm" component={ExamForm} options={form('kỳ thi')} />
                 <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Ôn tập' }} />

@@ -9,7 +9,7 @@ import { Empty, FAB, Icon, ListRow, Pill, useColors, useS } from '../ui';
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' }) : undefined);
 
 export default function SemesterListScreen() {
-  const { semesters, currentSemesterId, subjects, setCurrentSemester } = useStore();
+  const { semesters, subjects } = useStore();
   const prior = useStore((st) => st.settings.prior);
   const nav = useNavigation<any>();
   const s = useS();
@@ -101,23 +101,12 @@ export default function SemesterListScreen() {
           const subs = subjects.filter((q) => q.semesterId === x.id);
           const g = computeAvg(subs);
           const gpa = g.final.credits ? g.final : g.provisional;
-          const isCur = x.id === currentSemesterId;
           const range = [fmt(x.start), fmt(x.end)].filter(Boolean).join(' – ');
           return (
             <ListRow last={index === section.data.length - 1} onPress={() => nav.navigate('SemesterForm', { id: x.id })}>
-              <Pressable
-                hitSlop={10}
-                disabled={x.archived}
-                onPress={() => !isCur && setCurrentSemester(x.id)}
-                style={{ marginRight: 14 }}>
-                <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: isCur ? c.primary : c.border, alignItems: 'center', justifyContent: 'center', opacity: x.archived ? 0.4 : 1 }}>
-                  {isCur && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.primary }} />}
-                </View>
-              </Pressable>
               <View style={{ flex: 1, opacity: x.archived ? 0.6 : 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <Text style={s.title}>{x.name}</Text>
-                  {isCur && <Pill text="Đang dùng" color={c.primary} />}
                   {x.archived && <Pill text="Đã lưu trữ" color={c.muted} icon="archive-outline" />}
                 </View>
                 <Text style={s.sub}>{range || 'Chưa đặt thời gian'}</Text>

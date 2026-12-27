@@ -1,8 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { MonthCalendar } from '../MonthCalendar';
-import { holidayName, meetsOn } from '../calendar';
+import { holidayName, meetsOn, openingDate } from '../calendar';
 import { useScoped, useStore } from '../store';
 import { DAYS, dayKey, fmtDateTime, PRIORITIES } from '../utils';
 import { Empty, ListRow, Section, useColors, useS } from '../ui';
@@ -13,7 +13,8 @@ export default function CalendarScreen() {
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
-  const [selected, setSelected] = useState(new Date());
+  const [selected, setSelected] = useState(() => openingDate(semester, classes, semesters, settings));
+  useEffect(() => { setSelected(openingDate(semester, classes, semesters, settings)); }, [semester?.id]);
 
   const byDay: Record<string, typeof deadlines> = {};
   deadlines.forEach((d) => { (byDay[dayKey(new Date(d.due))] ??= []).push(d); });

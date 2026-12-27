@@ -11,7 +11,7 @@ export default function ExamListScreen() {
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
-  const { exams, subjects, semester } = useScoped();
+  const { exams, subjects } = useScoped();
   const [filter, setFilter] = useState<Filter>('upcoming');
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(id); }, []);
@@ -30,7 +30,6 @@ export default function ExamListScreen() {
         keyExtractor={(e) => e.id}
         ListHeaderComponent={
           <>
-            <Text style={s.kicker}>{semester?.name ?? 'Kỳ thi'}</Text>
             {next ? (
               <Pressable2 onPress={() => nav.navigate('ExamDetail', { id: next.id })}>
                 <Text style={{ fontSize: 36, fontWeight: '800', letterSpacing: -1, color: c.primary, marginTop: 2 }}>

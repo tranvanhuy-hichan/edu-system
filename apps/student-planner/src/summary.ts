@@ -1,15 +1,15 @@
 import { AppState } from 'react-native';
 import { cancelSummaries, notifyNow, scheduleAt } from './notifications';
-import { meetsOn } from './calendar';
+import { meetsOn, semesterAt } from './calendar';
 import { useStore } from './store';
-import { pad } from './utils';
+import { dayKey, pad } from './utils';
 
 const HORIZON_DAYS = 10; // hẹn trước 10 ngày (iOS giới hạn 64 thông báo đang chờ)
 
 /** Nội dung tóm tắt cho một ngày; undefined nếu ngày đó không có gì để nhắc */
 export function buildSummary(date: Date): { title: string; body: string } | undefined {
   const st = useStore.getState();
-  const sem = st.semesters.find((s) => s.id === st.currentSemesterId);
+  const sem = semesterAt(st.semesters, dayKey()) ?? st.semesters.find((s) => s.id === st.currentSemesterId);
   if (!sem || sem.archived) return;
 
   const subs = new Map(st.subjects.filter((s) => s.semesterId === sem.id).map((s) => [s.id, s]));

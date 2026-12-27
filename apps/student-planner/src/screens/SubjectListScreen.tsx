@@ -10,7 +10,7 @@ const letterColor = (letter: string, c: Colors) =>
 
 export default function SubjectListScreen() {
   const all = useStore((st) => st.subjects);
-  const { subjects, classes, deadlines, semester } = useScoped();
+  const { subjects, classes, deadlines } = useScoped();
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
@@ -29,7 +29,7 @@ export default function SubjectListScreen() {
         keyExtractor={(x) => x.id}
         ListHeaderComponent={
           <View style={{ marginBottom: 8, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: c.border }}>
-            <Text style={s.kicker}>Điểm trung bình {semester?.name ?? 'học kỳ'}</Text>
+            <Text style={s.kicker}>Điểm trung bình học kỳ</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
               {shown.credits ? (
                 <>

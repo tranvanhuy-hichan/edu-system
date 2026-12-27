@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { deleteFile, deleteImage } from './images';
 import { cancelNotif, notifyNow, scheduleAt, scheduleClass, scheduleDeadline } from './notifications';
 import type { AiNote, Attendance, AttendanceStatus, ChecklistItem, ClassItem, Deadline, Exam, FocusDay, GradeColumn, Note, Profile, Semester, Settings, Subject } from './types';
-import { academicYear, semesterName } from './calendar';
+import { academicYear, semesterAt, semesterName } from './calendar';
 import { dayKey, EXAM_KINDS, inSemester } from './utils';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -126,7 +126,8 @@ export const useStore = create<State>()(
       /** Học kỳ đang dùng và chưa lưu trữ: chỉ dữ liệu của kỳ này mới được hẹn thông báo */
       const activeSemester = () => {
         const s = get();
-        const sem = s.semesters.find((x) => x.id === s.currentSemesterId);
+        // Nhắc theo kỳ đang diễn ra, không đổi theo kỳ người dùng đang xem
+        const sem = semesterAt(s.semesters, dayKey()) ?? s.semesters.find((x) => x.id === s.currentSemesterId);
         return sem && !sem.archived ? sem.id : undefined;
       };
       const subjectName = (id?: string) => get().subjects.find((s) => s.id === id)?.name ?? 'Môn học';
@@ -406,7 +407,12 @@ export const useStore = create<State>()(
       storage: createJSONStorage(() => AsyncStorage),
       migrate: (state: any) => normalizeData(state) as any,
       // Luôn chuẩn hóa dữ liệu đã lưu khi mở app (không chỉ khi đổi version), nên thêm trường mới không làm hỏng dữ liệu cũ
-      merge: (persisted: any, current) => (persisted ? { ...current, ...normalizeData(persisted) } : current),
+      // Mở app thì xem học kỳ đang diễn ra; học kỳ chưa đặt ngày thì giữ kỳ đã chọn lần trước
+      merge: (persisted: any, current) => {
+        if (!persisted) return current;
+        const data = normalizeData(persisted);
+        return { ...current, ...data, currentSemesterId: semesterAt(data.semesters, dayKey())?.id ?? data.currentSemesterId };
+      },
     },
   ),
 );

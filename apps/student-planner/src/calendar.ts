@@ -54,6 +54,22 @@ export function weekOne(semester: Semester | undefined, semesters: Semester[], y
   return first ? new Date(first) : undefined;
 }
 
+/** Học kỳ chưa lưu trữ đang diễn ra vào ngày `day` (chỉ tính kỳ đã đặt đủ ngày) */
+export const semesterAt = (semesters: Semester[], day: string) =>
+  semesters.find((x) => !x.archived && x.start && x.end && inSemester(day, x));
+
+/** Ngày nên mở khi xem lịch một học kỳ: hôm nay nếu nằm trong kỳ, không thì ngày có tiết đầu tiên của kỳ */
+export function openingDate(semester: Semester | undefined, classes: ClassItem[], semesters: Semester[], settings: Settings) {
+  const now = new Date();
+  if (!semester?.start || inSemester(dayKey(now), semester)) return now;
+  const start = new Date(semester.start);
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    if (classes.some((x) => meetsOn(x, d, semester, semesters, settings))) return d;
+  }
+  return start;
+}
+
 /** Số tuần học của ngày `d`, tuần chứa `first` là tuần 1 */
 export const weekNo = (d: Date, first: Date) => Math.round((weekStart(d).getTime() - weekStart(first).getTime()) / (7 * 86400_000)) + 1;
 

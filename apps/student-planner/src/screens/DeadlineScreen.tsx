@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, SectionList, Text, View } from 'react-native';
 import { useScoped, useStore } from '../store';
 import type { Deadline } from '../types';
@@ -27,12 +27,13 @@ const fmtShort = (iso: string) => {
 
 export default function DeadlineScreen() {
   const { toggleDeadline, clearDoneDeadlines } = useStore();
-  const { deadlines, subjects } = useScoped();
+  const { deadlines, subjects, semester } = useScoped();
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
   const [filter, setFilter] = useState<Filter>('todo');
   const [subjectFilter, setSubjectFilter] = useState<string>();
+  useEffect(() => setSubjectFilter(undefined), [semester?.id]); // môn của kỳ khác không còn hợp lệ
   const now = new Date();
 
   const count = useMemo(() => {

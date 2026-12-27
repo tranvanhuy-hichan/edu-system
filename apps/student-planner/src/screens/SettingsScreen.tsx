@@ -8,7 +8,6 @@ import { DateTimeField } from '../DateTimeField';
 import { useMode } from '../mode';
 import { ModeOptions } from '../mode-choice';
 import { sendTestSummary } from '../summary';
-import { yearLabel } from '../calendar';
 import { defaultSettings, profileComplete, useStore } from '../store';
 import { fromHHMM, toHHMM } from '../utils';
 import type { IconName } from '../types';
@@ -158,9 +157,8 @@ export default function SettingsScreen() {
 }
 
 function StudentSettings() {
-  const { settings, setSettings, exportData, importData, resetAll, subjects, classes, deadlines, notes, profile, semesters, currentSemesterId } = useStore();
+  const { settings, setSettings, exportData, importData, resetAll, subjects, classes, deadlines, notes, profile, semesters } = useStore();
   const nav = useNavigation<any>();
-  const semester = semesters.find((x) => x.id === currentSemesterId);
   const s = useS();
   const c = useColors();
   const [showImport, setShowImport] = useState(false);
@@ -194,7 +192,7 @@ function StudentSettings() {
           onPress={() => nav.navigate('Profile')}
           right={!profileComplete(profile) ? <Icon name="alert-circle" size={20} color={c.warning} /> : undefined}
         />
-        <Row icon="school-outline" label="Năm học" hint={semester?.year === undefined ? `${semester?.name ?? '—'} · chưa xếp năm học` : `${yearLabel(semester.year)} · đang dùng HK${semester.term}`} onPress={() => nav.navigate('SemesterList')} />
+        <Row icon="school-outline" label="Quản lý năm học" hint={`${semesters.length} học kỳ · thêm kỳ, đặt ngày học`} onPress={() => nav.navigate('SemesterList')} />
         <Row icon="trophy-outline" label="Mục tiêu tốt nghiệp" hint="Tiến độ tín chỉ và GPA cần đạt" onPress={() => nav.navigate('Goal')} />
         <Row icon="ribbon-outline" label="Điểm tích lũy các kỳ trước" last onPress={() => nav.navigate('Prior')}
           hint={settings.prior ? `GPA ${settings.prior.gpa4.toFixed(2)} · ${settings.prior.credits} tín chỉ` : 'Dành cho sinh viên năm 2 trở đi'} />

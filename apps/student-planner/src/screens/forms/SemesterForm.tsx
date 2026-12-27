@@ -36,7 +36,7 @@ export default function SemesterForm() {
   const params = (useRoute().params ?? {}) as { id?: string; year?: number; term?: 1 | 2 };
   const { id } = params;
   const nav = useNavigation<any>();
-  const { semesters, currentSemesterId, subjects, settings, setSettings, addSemester, updateSemester, setCurrentSemester, archiveSemester, removeSemester } = useStore();
+  const { semesters, subjects, settings, setSettings, addSemester, updateSemester, archiveSemester, removeSemester } = useStore();
   const s = useS();
   const c = useColors();
   const old = semesters.find((x) => x.id === id);
@@ -75,7 +75,6 @@ export default function SemesterForm() {
     nav.goBack();
   };
 
-  const isCurrent = id === currentSemesterId;
   const count = id ? subjects.filter((x) => x.semesterId === id).length : 0;
 
   return (
@@ -83,7 +82,6 @@ export default function SemesterForm() {
       <View style={{ marginBottom: 14 }}>
         <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: c.primary, marginBottom: 10 }} />
         <Text style={{ color: c.text, fontSize: 26, fontWeight: '800' }}>{keepName ? old.name : term ? semesterName(year, term) : `Năm học ${yearLabel(year)}`}</Text>
-        {!id && <Text style={s.sub}>Học kỳ mới sẽ được chọn làm học kỳ đang dùng.</Text>}
         {!!old && old.year === undefined && <Text style={s.sub}>“{old.name}” chưa thuộc năm học nào. Chọn năm và kỳ; môn học, điểm và lịch giữ nguyên.</Text>}
       </View>
 
@@ -126,7 +124,6 @@ export default function SemesterForm() {
       {old && (
         <View style={{ marginTop: 18 }}>
           <Text style={[s.kicker, { marginBottom: 10 }]}>Quản lý học kỳ</Text>
-          {!isCurrent && !old.archived && <Button icon="swap-horizontal" title="Dùng học kỳ này" onPress={async () => { await setCurrentSemester(old.id); nav.goBack(); }} />}
           <Button
             icon={old.archived ? 'arrow-undo-outline' : 'archive-outline'}
             title={old.archived ? 'Bỏ lưu trữ' : 'Lưu trữ học kỳ'}

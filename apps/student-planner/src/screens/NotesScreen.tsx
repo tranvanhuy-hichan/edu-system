@@ -1,17 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
 import { StoredImage } from '../StoredImage';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 import { useScoped } from '../store';
 import { ActiveSubjectFilter, Empty, FAB, Icon, Input, ListRow, SubjectSelect, useColors, useS } from '../ui';
 
 export default function NotesScreen() {
-  const { notes, subjects } = useScoped();
+  const { notes, subjects, semester } = useScoped();
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
   const [query, setQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState<string>();
+  useEffect(() => setSubjectFilter(undefined), [semester?.id]); // môn của kỳ khác không còn hợp lệ
 
   const q = query.toLowerCase();
   const shown = notes

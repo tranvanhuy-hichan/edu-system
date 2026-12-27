@@ -99,14 +99,23 @@ export const Gradient = ({ children, style, colors }: { children: ReactNode; sty
   return <View style={[{ backgroundColor: colors?.[0] ?? c.primary }, style]}>{children}</View>;
 };
 
-export const Input = ({ icon, containerStyle, ...p }: TextInputProps & { icon?: IconName; containerStyle?: object }) => {
+// Bỏ khung focus mặc định của trình duyệt (nó vẽ đè bên trong ô); thay bằng viền ô đổi màu chủ đạo
+const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
+
+export const Input = ({ icon, containerStyle, onFocus, onBlur, ...p }: TextInputProps & { icon?: IconName; containerStyle?: object }) => {
   const s = useS();
   const c = useColors();
-  if (!icon) return <TextInput placeholderTextColor={c.muted} {...p} style={[s.input, p.style]} />;
+  const [focused, setFocused] = useState(false);
+  const focusProps = {
+    onFocus: (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => { setFocused(true); onFocus?.(e); },
+    onBlur: (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => { setFocused(false); onBlur?.(e); },
+  };
+  const active = focused && { borderColor: c.primary };
+  if (!icon) return <TextInput placeholderTextColor={c.muted} {...p} {...focusProps} style={[s.input, p.style, active, noOutline]} />;
   return (
-    <View style={[s.input, { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 0 }, containerStyle]}>
-      <Ionicons name={icon} size={17} color={c.muted} />
-      <TextInput placeholderTextColor={c.muted} {...p} style={[{ flex: 1, color: c.text, paddingVertical: 12, fontSize: 15 }, p.style]} />
+    <View style={[s.input, { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 0 }, containerStyle, active]}>
+      <Ionicons name={icon} size={17} color={focused ? c.primary : c.muted} />
+      <TextInput placeholderTextColor={c.muted} {...p} {...focusProps} style={[{ flex: 1, minWidth: 0, color: c.text, paddingVertical: 12, fontSize: 15 }, p.style, noOutline]} />
     </View>
   );
 };
@@ -441,7 +450,7 @@ export const FormCard = ({ icon, title, children }: { icon: IconName; title: str
 /** Ô nhập tiêu đề cỡ lớn, không viền */
 export const BigInput = (p: TextInputProps) => {
   const c = useColors();
-  return <TextInput placeholderTextColor={c.muted + '88'} {...p} style={[{ fontSize: 24, fontWeight: '800', color: c.text, letterSpacing: -0.6, paddingVertical: 2 }, p.style]} />;
+  return <TextInput placeholderTextColor={c.muted + '88'} {...p} style={[{ fontSize: 24, fontWeight: '800', color: c.text, letterSpacing: -0.6, paddingVertical: 2 }, p.style, noOutline]} />;
 };
 
 /** Đầu trang chi tiết: vạch màu, dòng nhỏ, tiêu đề lớn */

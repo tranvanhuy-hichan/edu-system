@@ -1,8 +1,12 @@
 import { useNavigation } from '@react-navigation/native';
 import { FlatList, Text, View } from 'react-native';
 import { useScoped, useStore } from '../store';
-import { computeAvg, cumulative, rank, subjectResult } from '../utils';
-import { Empty, FAB, Icon, ListRow, useColors, useS } from '../ui';
+import { computeAvg, cumulative, letterOf, rank, subjectResult } from '../utils';
+import { Empty, FAB, Icon, ListRow, useColors, useS, type Colors } from '../ui';
+
+/** Màu theo bậc điểm chữ: A xanh lá, B xanh dương, C vàng, D cam, F đỏ */
+const letterColor = (letter: string, c: Colors) =>
+  ({ A: c.success, B: c.primary, C: c.warning, D: c.dark ? '#fb923c' : '#ea580c' })[letter[0]] ?? c.danger;
 
 export default function SubjectListScreen() {
   const all = useStore((st) => st.subjects);
@@ -60,7 +64,14 @@ export default function SubjectListScreen() {
                 <Text style={s.sub}>{x.teacher || 'Chưa có giảng viên'}</Text>
                 <Text style={[s.sub, { fontSize: 12 }]}>{x.credits > 0 ? `${x.credits} tín chỉ` : 'không tính GPA'} · {nClass} tiết · {nDl} bài tập</Text>
               </View>
-              {r.score !== undefined && <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, marginRight: 8, fontVariant: ['tabular-nums'] }}>{r.score.toFixed(1)}{!r.complete ? '*' : ''}</Text>}
+              {r.score !== undefined && (
+                <View style={{ alignItems: 'flex-end', marginLeft: 8, marginRight: 8 }}>
+                  <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, fontVariant: ['tabular-nums'] }}>{r.score.toFixed(1)}{!r.complete ? '*' : ''}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: '800', color: letterColor(letterOf(r.score).letter, c), fontVariant: ['tabular-nums'] }}>
+                    {letterOf(r.score).point.toFixed(1)} · {letterOf(r.score).letter}
+                  </Text>
+                </View>
+              )}
               <Icon name="chevron-forward" size={18} color={c.muted} />
             </ListRow>
           );

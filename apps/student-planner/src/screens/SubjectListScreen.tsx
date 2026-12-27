@@ -29,20 +29,20 @@ export default function SubjectListScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
               {shown.credits ? (
                 <>
-                  <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: c.primary, fontVariant: ['tabular-nums'] }}>{shown.avg10.toFixed(2)}</Text>
-                  <Text style={{ fontSize: 16, color: c.muted, fontWeight: '600' }}> / 10 · {rank(shown.avg10)}</Text>
+                  <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: c.primary, fontVariant: ['tabular-nums'] }}>{shown.avg4.toFixed(2)}</Text>
+                  <Text style={{ fontSize: 16, color: c.muted, fontWeight: '600' }}> / 4 · {rank(shown.avg4)}</Text>
                 </>
               ) : (
                 <Text style={[s.sub, { marginTop: 6 }]}>Nhập điểm vào cột điểm của môn học để tự tính điểm trung bình.</Text>
               )}
             </View>
             <Text style={[s.sub, { marginTop: 2 }]}>
-              {subjects.length} môn học
-              {all.length > subjects.length && cum.credits > 0 ? ` · Các học kỳ ${cum.avg10.toFixed(2)}` : ''}
+              {subjects.length} môn học{shown.credits ? ` · ${shown.credits} tín chỉ · Hệ 10: ${shown.avg10.toFixed(2)}` : ''}
+              {all.length > subjects.length && cum.credits > 0 ? ` · Tích lũy ${cum.avg4.toFixed(2)}` : ''}
             </Text>
             {g.partial > 0 && shown.credits > 0 && (
               <Text style={[s.sub, { fontSize: 12 }]}>
-                {hasFinal ? `Chỉ tính môn đã đủ điểm; gồm ${g.partial} môn chưa đủ: ${g.provisional.avg10.toFixed(2)} (tạm tính).` : 'Tạm tính từ các môn chưa đủ điểm.'}
+                {hasFinal ? `Chỉ tính môn đã đủ điểm; gồm ${g.partial} môn chưa đủ: ${g.provisional.avg4.toFixed(2)} (tạm tính).` : 'Tạm tính từ các môn chưa đủ điểm.'}
               </Text>
             )}
           </View>
@@ -57,8 +57,8 @@ export default function SubjectListScreen() {
               <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: x.color, marginRight: 14 }} />
               <View style={{ flex: 1 }}>
                 <Text style={s.title}>{x.name}</Text>
-                <Text style={s.sub}>{x.teacher || 'Chưa có giáo viên'}</Text>
-                <Text style={[s.sub, { fontSize: 12 }]}>{x.credits > 0 ? `hệ số ${x.credits}` : 'môn nhận xét'} · {nClass} tiết · {nDl} bài tập</Text>
+                <Text style={s.sub}>{x.teacher || 'Chưa có giảng viên'}</Text>
+                <Text style={[s.sub, { fontSize: 12 }]}>{x.credits > 0 ? `${x.credits} tín chỉ` : 'không tính GPA'} · {nClass} tiết · {nDl} bài tập</Text>
               </View>
               {r.score !== undefined && <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, marginRight: 8, fontVariant: ['tabular-nums'] }}>{r.score.toFixed(1)}{!r.complete ? '*' : ''}</Text>}
               <Icon name="chevron-forward" size={18} color={c.muted} />

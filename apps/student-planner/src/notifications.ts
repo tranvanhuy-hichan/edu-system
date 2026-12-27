@@ -13,7 +13,13 @@ setNotificationHandler({
   }),
 });
 
+/** Lỗi hẹn thông báo chỉ được làm mất lời nhắc, không được chặn việc lưu dữ liệu */
+const schedule = (request: Parameters<typeof scheduleNotificationAsync>[0]) =>
+  scheduleNotificationAsync(request).catch(() => undefined);
+
 export async function ensurePermission(): Promise<boolean> {
+  // Bản web (kể cả cài ra màn hình chính) không hẹn được thông báo
+  if (Platform.OS === 'web') return false;
   if (Platform.OS === 'android') {
     await setNotificationChannelAsync('default', {
       name: 'default',
@@ -40,7 +46,7 @@ export async function scheduleClass(
     total += 1440;
     day = weekday === 1 ? 7 : weekday - 1;
   }
-  return scheduleNotificationAsync({
+  return schedule({
     content: { title: `Sắp vào học: ${subject}`, body: `${start} · Phòng ${room || '?'}` },
     trigger: {
       type: SchedulableTriggerInputTypes.WEEKLY,
@@ -53,7 +59,7 @@ export async function scheduleClass(
 
 export async function scheduleAt(title: string, body: string, at: Date, data?: Record<string, unknown>): Promise<string | undefined> {
   if (at.getTime() <= Date.now() || !(await ensurePermission())) return;
-  return scheduleNotificationAsync({
+  return schedule({
     content: { title, body, data },
     trigger: { type: SchedulableTriggerInputTypes.DATE, date: at },
   });
@@ -72,7 +78,7 @@ export async function scheduleDeadline(title: string, due: Date, hoursBefore: nu
 
 export async function notifyNow(title: string, body: string) {
   if (!(await ensurePermission())) return;
-  await scheduleNotificationAsync({ content: { title, body }, trigger: null });
+  await schedule({ content: { title, body }, trigger: null });
 }
 
 export const cancelNotif = async (id?: string) => {

@@ -52,31 +52,49 @@ export function timeLeft(iso: string): string {
   return diff < 0 ? `quá hạn ${text}` : `còn ${text}`;
 }
 
-// Điểm thang 10 của học sinh THPT; làm tròn 1 chữ số thập phân
+// Điểm thang 10; làm tròn 1 chữ số thập phân
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Xếp loại học lực theo điểm trung bình: Giỏi ≥ 8.0, Khá ≥ 6.5, Trung bình ≥ 5.0, Yếu ≥ 3.5 */
-export function rank(score: number): string {
-  const s = round1(score);
-  return s >= 8 ? 'Giỏi' : s >= 6.5 ? 'Khá' : s >= 5 ? 'Trung bình' : s >= 3.5 ? 'Yếu' : 'Kém';
+/** Quy đổi tín chỉ: điểm thang 10 → điểm chữ và thang 4 */
+export const LETTERS = [
+  { min: 8.5, letter: 'A', point: 4 },
+  { min: 8, letter: 'B+', point: 3.5 },
+  { min: 7, letter: 'B', point: 3 },
+  { min: 6.5, letter: 'C+', point: 2.5 },
+  { min: 5.5, letter: 'C', point: 2 },
+  { min: 5, letter: 'D+', point: 1.5 },
+  { min: 4, letter: 'D', point: 1 },
+  { min: 0, letter: 'F', point: 0 },
+];
+export const letterOf = (score: number) => LETTERS.find((x) => round1(score) >= x.min) ?? LETTERS[LETTERS.length - 1];
+
+/** Xếp loại học lực theo điểm trung bình tích lũy thang 4 */
+export function rank(gpa4: number): string {
+  const g = Math.round(gpa4 * 100) / 100;
+  return g >= 3.6 ? 'Xuất sắc' : g >= 3.2 ? 'Giỏi' : g >= 2.5 ? 'Khá' : g >= 2 ? 'Trung bình' : g >= 1 ? 'Yếu' : 'Kém';
 }
 
-/** Mẫu cột điểm theo hệ số của THPT: thường xuyên hệ số 1, giữa kỳ hệ số 2, cuối kỳ hệ số 3 */
-export const GRADE_TEMPLATES: { label: string; cols: { name: string; weight: number }[] }[] = [
-  { label: '2 thường xuyên · GK · CK', cols: [{ name: 'Thường xuyên 1', weight: 1 }, { name: 'Thường xuyên 2', weight: 1 }, { name: 'Giữa kỳ', weight: 2 }, { name: 'Cuối kỳ', weight: 3 }] },
-  { label: '3 thường xuyên · GK · CK', cols: [{ name: 'Thường xuyên 1', weight: 1 }, { name: 'Thường xuyên 2', weight: 1 }, { name: 'Thường xuyên 3', weight: 1 }, { name: 'Giữa kỳ', weight: 2 }, { name: 'Cuối kỳ', weight: 3 }] },
-  { label: '4 thường xuyên · GK · CK', cols: [{ name: 'Thường xuyên 1', weight: 1 }, { name: 'Thường xuyên 2', weight: 1 }, { name: 'Thường xuyên 3', weight: 1 }, { name: 'Thường xuyên 4', weight: 1 }, { name: 'Giữa kỳ', weight: 2 }, { name: 'Cuối kỳ', weight: 3 }] },
+/** Bộ trọng số quá trình · giữa kỳ · cuối kỳ thường dùng ở đại học (giữa kỳ 0 = không có cột) */
+export const WEIGHT_PRESETS: { label: string; w: [number, number, number] }[] = [
+  { label: '0.2 · 0.2 · 0.6', w: [0.2, 0.2, 0.6] },
+  { label: '0.3 · 0.7', w: [0.3, 0, 0.7] },
+  { label: '0.4 · 0.6', w: [0.4, 0, 0.6] },
 ];
+
+export const GRADE_TEMPLATES = WEIGHT_PRESETS.map((p) => ({
+  label: p.label,
+  cols: ['Quá trình', 'Giữa kỳ', 'Cuối kỳ'].map((name, i) => ({ name, weight: p.w[i] })).filter((x) => x.weight > 0),
+}));
 
 export type SubjectResult = {
   score?: number; // điểm trung bình có trọng số của các cột đã có điểm
   complete: boolean; // đã nhập đủ mọi cột
   filled: number;
   total: number; // số cột
-  progress: number; // tỉ lệ hệ số đã có điểm (0..1)
+  progress: number; // tỉ lệ trọng số đã có điểm (0..1)
 };
 
-/** Điểm môn = Σ(điểm × hệ số) / Σ hệ số, chỉ tính các cột đã có điểm (tạm tính nếu chưa đủ) */
+/** Điểm môn = Σ(điểm × trọng số) / Σ trọng số, chỉ tính các cột đã có điểm (tạm tính nếu chưa đủ) */
 export function subjectResult(s: Pick<Subject, 'grades'>): SubjectResult {
   const cols = s.grades ?? [];
   const totalW = cols.reduce((a, g) => a + g.weight, 0);
@@ -92,12 +110,13 @@ export function subjectResult(s: Pick<Subject, 'grades'>): SubjectResult {
   };
 }
 
-/** Điểm trung bình các môn (có hệ số môn); môn hệ số 0 là môn nhận xét, không tính điểm.
+/** Điểm trung bình theo tín chỉ; môn 0 tín chỉ (GDTC, GDQP...) không tính vào GPA.
  *  `final` chỉ tính môn đã đủ cột điểm, `provisional` tính cả môn mới có một phần điểm. */
 export function computeAvg(subjects: Subject[]) {
   const calc = (list: { score: number; credits: number }[]) => {
     const w = list.reduce((a, x) => a + x.credits, 0);
-    return w ? { credits: w, avg10: list.reduce((a, x) => a + round1(x.score) * x.credits, 0) / w, count: list.length } : { credits: 0, avg10: 0, count: 0 };
+    const mean = (of: (score: number) => number) => (w ? list.reduce((a, x) => a + of(x.score) * x.credits, 0) / w : 0);
+    return { credits: w, avg10: mean(round1), avg4: mean((s) => letterOf(s).point), count: list.length };
   };
   const rows = subjects
     .filter((s) => s.credits > 0)
@@ -171,11 +190,11 @@ export function fileIcon(name: string, mime?: string): IconName {
 }
 
 
-export const EXAM_KINDS: Record<ExamKind, string> = { midterm: 'Kiểm tra giữa kỳ', final: 'Thi cuối kỳ', other: 'Kiểm tra thường xuyên' };
+export const EXAM_KINDS: Record<ExamKind, string> = { midterm: 'Thi giữa kỳ', final: 'Thi cuối kỳ', other: 'Kiểm tra quá trình' };
 export const EXAM_FORMATS = ['Trắc nghiệm', 'Tự luận', 'Vấn đáp', 'Thực hành'];
 export const EXAM_DURATIONS = [15, 45, 60, 90, 120];
 /** Đồ dùng mang theo mặc định khi tạo kỳ thi mới */
-export const DEFAULT_EXAM_ITEMS = ['Thẻ học sinh', 'Phiếu báo danh (nếu có)', 'Bút (xanh / đen)', 'Thước, compa, máy tính cầm tay (nếu được dùng)', 'Nước uống'];
+export const DEFAULT_EXAM_ITEMS = ['Thẻ sinh viên', 'Phiếu báo danh (nếu có)', 'Bút (xanh / đen)', 'Máy tính cầm tay (nếu được dùng)', 'Nước uống'];
 
 export const examName = (e: Pick<Exam, 'title' | 'kind' | 'subjectId'>, subjects: Pick<Subject, 'id' | 'name'>[]) =>
   e.title.trim() || `${subjects.find((s) => s.id === e.subjectId)?.name ?? 'Kỳ thi'} · ${EXAM_KINDS[e.kind]}`;

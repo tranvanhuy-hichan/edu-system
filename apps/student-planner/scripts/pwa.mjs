@@ -53,10 +53,13 @@ self.addEventListener("fetch", (e) => {
 const indexUrl = new URL("index.html", dist);
 let html = await readFile(indexUrl, "utf8");
 const head = `<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="${web.themeColor}"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${web.shortName}">`;
+// Safari iPhone: chiều cao tính theo phần màn hình đang thấy, ô ngày giờ không tự phình, không tự phóng chữ
+const css = `<style>html,body,#root{height:100%;height:100dvh}body{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:24px;line-height:24px}input::-webkit-date-and-time-value{text-align:left;min-height:24px}</style>`;
 const reg = `<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")})</script>`;
 // Chặn tự phóng to khi focus ô nhập (iOS Safari) và khi bật bàn phím
 html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />');
 if (!html.includes("manifest.webmanifest")) html = html.replace("</head>", head + "</head>");
+if (!html.includes("overscroll-behavior")) html = html.replace("</head>", css + "</head>");
 if (!html.includes("serviceWorker")) html = html.replace("</body>", reg + "</body>");
 await writeFile(indexUrl, html);
 console.log(`PWA sẵn sàng: ${files.length + 1} tệp trong bộ nhớ đệm, phiên bản ${version}`);

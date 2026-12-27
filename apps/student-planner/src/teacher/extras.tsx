@@ -2,16 +2,16 @@ import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@r
 import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { showAlert } from '../dialog';
-import { Button, Chip, IconButton, Chips, Empty, ErrorText, Field, FormActions, Icon, IconBadge, Input, ListRow, Pill, Section, useColors, useS } from '../ui';
-import { dayKey } from '../utils';
+import { Button, Chip, IconButton, Chips, Empty, ErrorText, Field, FormActions, FormLabel, Icon, IconBadge, Input, ListRow, Pill, Section, useColors, useS } from '../ui';
+import { dayKey, WEIGHT_PRESETS } from '../utils';
 import { longDay } from './lessons';
 import { exportGradebook } from './report';
 import type { TeacherRoutes } from './routes';
 import { useScopedTeacher, useTeacher } from './store';
-import { averageOf, EVENT_KINDS, type EventKind, type GradeEntry } from './types';
+import { averageOf, EVENT_KINDS, weightsOf, type EventKind, type GradeEntry } from './types';
 import { DayField, TeacherPage, TimeFields } from './ui';
 
-// ───────────── Hồ sơ giáo viên ─────────────
+// ───────────── Hồ sơ giảng viên ─────────────
 export function TeacherProfileForm() {
   const nav = useNavigation();
   const { profile, setProfile } = useTeacher();
@@ -21,8 +21,8 @@ export function TeacherProfileForm() {
   return (
     <TeacherPage form>
       <Field label="Họ và tên"><Input accessibilityLabel="Họ và tên" placeholder="VD: Nguyễn Văn A" value={name} onChangeText={setName} style={{ marginBottom: 0 }} /></Field>
-      <Field label="Trường"><Input accessibilityLabel="Trường" placeholder="VD: THPT Nguyễn Huệ" value={school} onChangeText={setSchool} style={{ marginBottom: 0 }} /></Field>
-      <Field label="Tổ / Bộ môn"><Input accessibilityLabel="Tổ bộ môn" placeholder="VD: Tổ Toán – Tin" value={department} onChangeText={setDepartment} style={{ marginBottom: 0 }} /></Field>
+      <Field label="Trường"><Input accessibilityLabel="Trường" placeholder="VD: Đại học Bách khoa Đà Nẵng" value={school} onChangeText={setSchool} style={{ marginBottom: 0 }} /></Field>
+      <Field label="Khoa / Bộ môn"><Input accessibilityLabel="Khoa bộ môn" placeholder="VD: Khoa Công nghệ thông tin" value={department} onChangeText={setDepartment} style={{ marginBottom: 0 }} /></Field>
       <Text style={[useS().sub, { marginBottom: 12 }]}>Thông tin này hiện ở trang Hôm nay và ở đầu các tệp CSV xuất ra.</Text>
       <FormActions submitLabel="Lưu hồ sơ" onSubmit={() => { setProfile({ name: name.trim(), school: school.trim(), department: department.trim() }); nav.goBack(); }} onCancel={nav.goBack} />
     </TeacherPage>
@@ -33,7 +33,7 @@ export function TeacherProfileForm() {
 const parse = (v: string) => { const n = Number(v.trim().replace(',', '.')); return v.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 10 ? n : undefined; };
 const show = (n?: number) => (n === undefined ? '' : String(n).replace('.', ','));
 
-function GradeRow({ classId, learnerId, name }: { classId: string; learnerId: string; name: string }) {
+function GradeRow({ classId, learnerId, name, weights }: { classId: string; learnerId: string; name: string; weights: [number, number, number] }) {
   const entry = useTeacher((state) => state.grades?.[classId]?.[learnerId]);
   const setGrade = useTeacher((state) => state.setGrade);
   const [reg, setReg] = useState(entry?.regular.map(show).join('  ') ?? '');
@@ -48,7 +48,7 @@ function GradeRow({ classId, learnerId, name }: { classId: string; learnerId: st
     };
     setGrade(classId, learnerId, next);
   };
-  const avg = averageOf(entry);
+  const avg = averageOf(entry, weights);
   const box = { marginBottom: 0, paddingVertical: 8, textAlign: 'center' as const };
   const label = { color: c.muted, fontSize: 11, fontWeight: '700' as const, marginBottom: 4 };
   return (
@@ -59,16 +59,18 @@ function GradeRow({ classId, learnerId, name }: { classId: string; learnerId: st
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 2, minWidth: 0 }}>
-          <Text style={label}>Thường xuyên</Text>
-          <Input accessibilityLabel={`Điểm thường xuyên ${name}`} placeholder="8 9 7,5" value={reg} onChangeText={setReg} onEndEditing={() => commit()} style={box} />
+          <Text style={label}>Quá trình</Text>
+          <Input accessibilityLabel={`Điểm quá trình ${name}`} placeholder="8 9 7,5" value={reg} onChangeText={setReg} onBlur={() => commit()} style={box} />
         </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={label}>Giữa kỳ</Text>
-          <Input accessibilityLabel={`Điểm giữa kỳ ${name}`} placeholder="—" value={mid} onChangeText={setMid} onEndEditing={() => commit()} style={box} />
-        </View>
+        {weights[1] > 0 && (
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={label}>Giữa kỳ</Text>
+            <Input accessibilityLabel={`Điểm giữa kỳ ${name}`} placeholder="—" value={mid} onChangeText={setMid} onBlur={() => commit()} style={box} />
+          </View>
+        )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={label}>Cuối kỳ</Text>
-          <Input accessibilityLabel={`Điểm cuối kỳ ${name}`} placeholder="—" value={fin} onChangeText={setFin} onEndEditing={() => commit()} style={box} />
+          <Input accessibilityLabel={`Điểm cuối kỳ ${name}`} placeholder="—" value={fin} onChangeText={setFin} onBlur={() => commit()} style={box} />
         </View>
       </View>
     </View>
@@ -79,20 +81,26 @@ export function TeacherGradebook() {
   const { id } = useRoute<RouteProp<TeacherRoutes, 'TeacherGradebook'>>().params;
   const group = useTeacher((state) => state.classes.find((g) => g.id === id));
   const sheet = useTeacher((state) => state.grades?.[id]);
+  const setWeights = useTeacher((state) => state.setWeights);
   const s = useS();
   if (!group) return <TeacherPage><Empty text="Không tìm thấy lớp." /></TeacherPage>;
   const learners = group.learners.filter((l) => !l.inactive);
-  const avgs = learners.map((l) => averageOf(sheet?.[l.id])).filter((n): n is number => n !== undefined);
+  const weights = weightsOf(group);
+  const avgs = learners.map((l) => averageOf(sheet?.[l.id], weights)).filter((n): n is number => n !== undefined);
   const classAvg = avgs.length ? Math.round((avgs.reduce((a, b) => a + b, 0) / avgs.length) * 10) / 10 : undefined;
   return (
     <TeacherPage>
       <Text style={s.h1}>Sổ điểm · {group.name}</Text>
-      <Text style={[s.sub, { marginBottom: 10 }]}>{group.subject} · {learners.length} học sinh{classAvg !== undefined ? ` · TB lớp ${show(classAvg)}` : ''}</Text>
-      <Text style={[s.sub, { marginBottom: 6 }]}>Thang 10. Điểm trung bình = (tổng điểm thường xuyên + 2 × giữa kỳ + 3 × cuối kỳ) / tổng hệ số, tính trên các cột đã nhập. Nhập nhiều điểm thường xuyên trong một ô, cách nhau bằng dấu cách (VD: 8 9 7,5). Điểm tự lưu khi rời ô nhập.</Text>
+      <Text style={[s.sub, { marginBottom: 10 }]}>{group.subject} · {learners.length} sinh viên{classAvg !== undefined ? ` · TB lớp ${show(classAvg)}` : ''}</Text>
+      <FormLabel>Trọng số {weights[1] > 0 ? 'quá trình · giữa kỳ · cuối kỳ' : 'quá trình · cuối kỳ'}</FormLabel>
+      <View style={{ marginTop: 6 }}>
+        <Chips>{WEIGHT_PRESETS.map((p) => <Chip key={p.label} label={p.label} active={p.w.join() === weights.join()} onPress={() => setWeights(id, p.w)} />)}</Chips>
+      </View>
+      <Text style={[s.sub, { marginBottom: 6 }]}>Thang 10. Điểm quá trình có thể nhập nhiều điểm trong một ô, cách nhau bằng dấu cách (VD: 8 9 7,5), app lấy trung bình. Điểm tự lưu khi rời ô nhập.</Text>
       <Button icon="download-outline" title="Xuất sổ điểm CSV" variant="secondary"
         onPress={() => exportGradebook(group, sheet).catch(() => showAlert('Không xuất được sổ điểm', 'Kiểm tra khả năng chia sẻ tệp của thiết bị và thử lại.'))} />
-      {!learners.length && <Empty icon="people-outline" text="Thêm học sinh vào lớp để nhập điểm." />}
-      {learners.map((l) => <GradeRow key={l.id} classId={id} learnerId={l.id} name={l.name} />)}
+      {!learners.length && <Empty icon="people-outline" text="Thêm sinh viên vào lớp để nhập điểm." />}
+      {learners.map((l) => <GradeRow key={l.id} weights={weights} classId={id} learnerId={l.id} name={l.name} />)}
     </TeacherPage>
   );
 }
@@ -157,7 +165,7 @@ export function TeacherEventForm() {
       <Field label="Loại công việc">
         <Chips>{(Object.keys(EVENT_KINDS) as EventKind[]).map((k) => <Chip key={k} label={EVENT_KINDS[k].label} icon={EVENT_KINDS[k].icon} active={kind === k} onPress={() => setKind(k)} />)}</Chips>
       </Field>
-      <Field label="Nội dung"><Input accessibilityLabel="Nội dung" placeholder={kind === 'invigilate' ? 'VD: Coi thi giữa kỳ môn Toán khối 11' : EVENT_KINDS[kind].label} value={title} onChangeText={setTitle} style={{ marginBottom: 0 }} /></Field>
+      <Field label="Nội dung"><Input accessibilityLabel="Nội dung" placeholder={kind === 'invigilate' ? 'VD: Coi thi giữa kỳ môn Giải tích 1' : EVENT_KINDS[kind].label} value={title} onChangeText={setTitle} style={{ marginBottom: 0 }} /></Field>
       <DayField label="Ngày" value={day} onChange={(d) => setDay(dayKey(d))} />
       <View style={{ height: 12 }} />
       <TimeFields start={start} end={end} setStart={setStart} setEnd={setEnd} />
@@ -235,8 +243,8 @@ export function TeacherSemesters() {
       <Input accessibilityLabel="Tên học kỳ mới" placeholder="VD: HK2 2026–2027" value={name} onChangeText={setName} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: c.text, fontWeight: '600' }}>Chuyển lớp và học sinh sang học kỳ mới</Text>
-          <Text style={s.sub}>Sao chép danh sách lớp và học sinh đang học; lịch dạy, điểm và giáo án bắt đầu trống.</Text>
+          <Text style={{ color: c.text, fontWeight: '600' }}>Chuyển lớp và sinh viên sang học kỳ mới</Text>
+          <Text style={s.sub}>Sao chép danh sách lớp và sinh viên đang học; lịch dạy, điểm và giáo án bắt đầu trống.</Text>
         </View>
         <Switch accessibilityLabel="Chuyển lớp sang học kỳ mới" value={copy} onValueChange={setCopy} trackColor={{ true: c.primary, false: c.chip }} />
       </View>

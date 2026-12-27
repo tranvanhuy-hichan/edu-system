@@ -32,14 +32,14 @@ export function TeacherClassForm() {
 
   return (
     <TeacherPage form>
-      <Field label="Tên lớp *"><Input accessibilityLabel="Tên lớp" placeholder="VD: 11A2" value={name} onChangeText={setName} style={{ marginBottom: 0 }} /></Field>
-      <Field label="Môn dạy *"><Input accessibilityLabel="Môn dạy" placeholder="VD: Toán" value={subject} onChangeText={setSubject} style={{ marginBottom: 0 }} /></Field>
-      <Field label="Khối">
-        <Input accessibilityLabel="Khối" placeholder={gradeOf({ name, grade: '' }) ? `Tự nhận: khối ${gradeOf({ name, grade: '' })}` : 'VD: 11'} keyboardType="number-pad" maxLength={2}
+      <Field label="Tên lớp *"><Input accessibilityLabel="Tên lớp" placeholder="VD: 22T_DT1" value={name} onChangeText={setName} style={{ marginBottom: 0 }} /></Field>
+      <Field label="Môn dạy *"><Input accessibilityLabel="Môn dạy" placeholder="VD: Cấu trúc dữ liệu" value={subject} onChangeText={setSubject} style={{ marginBottom: 0 }} /></Field>
+      <Field label="Khóa">
+        <Input accessibilityLabel="Khóa" placeholder={gradeOf({ name, grade: '' }) ? `Tự nhận: khóa ${gradeOf({ name, grade: '' })}` : 'VD: 22'} keyboardType="number-pad" maxLength={2}
           value={grade} onChangeText={setGrade} style={{ marginBottom: 0 }} />
       </Field>
-      {!id && <Field label="Danh sách học sinh">
-        <Input accessibilityLabel="Danh sách học sinh" placeholder="Nhập hoặc dán mỗi tên trên một dòng" multiline value={roster} onChangeText={setRoster}
+      {!id && <Field label="Danh sách sinh viên">
+        <Input accessibilityLabel="Danh sách sinh viên" placeholder="Nhập hoặc dán mỗi tên trên một dòng" multiline value={roster} onChangeText={setRoster}
           style={{ minHeight: 100, marginBottom: 0, textAlignVertical: 'top' }} />
       </Field>}
       <ErrorText text={error} />
@@ -152,7 +152,7 @@ export function TeacherReviewForm() {
   const [error, setError] = useState('');
   const s = useS();
 
-  if (!task || !learner) return <TeacherPage><Empty text="Không tìm thấy bài hoặc học sinh này." /></TeacherPage>;
+  if (!task || !learner) return <TeacherPage><Empty text="Không tìm thấy bài hoặc sinh viên này." /></TeacherPage>;
 
   const submit = () => {
     const parsed = status === 'graded' && score.trim() ? Number(score.trim().replace(',', '.')) : undefined;

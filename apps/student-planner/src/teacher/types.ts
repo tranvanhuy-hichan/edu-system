@@ -1,4 +1,5 @@
 import type { NoteFile } from '../types';
+import { WEIGHT_PRESETS } from '../utils';
 
 export type Learner = { id: string; name: string; inactive?: boolean };
 
@@ -9,6 +10,7 @@ export type TeachingClass = {
   semesterId?: string;
   grade?: string; // khối, VD "11"; bỏ trống thì lấy số đầu tên lớp
   learners: Learner[];
+  weights?: [number, number, number]; // quá trình, giữa kỳ, cuối kỳ
 };
 
 export type LessonTime = { day: string; start: string; end: string; room: string };
@@ -75,17 +77,21 @@ export const gradeOf = (group?: Pick<TeachingClass, 'name' | 'grade'>) =>
 
 export type TeacherProfile = { name: string; school: string; department: string };
 
-/** Điểm một học sinh: thường xuyên (hệ số 1, nhiều cột), giữa kỳ (hệ số 2), cuối kỳ (hệ số 3) */
+/** Điểm một sinh viên: quá trình (nhiều cột, lấy trung bình), giữa kỳ, cuối kỳ */
 export type GradeEntry = { regular: number[]; mid?: number; final?: number };
-export type GradeSheet = Record<string, GradeEntry>; // theo mã học sinh
+export type GradeSheet = Record<string, GradeEntry>; // theo mã sinh viên
 
-export function averageOf(entry?: GradeEntry): number | undefined {
+export const weightsOf = (group?: Pick<TeachingClass, 'weights'>) => group?.weights ?? WEIGHT_PRESETS[0].w;
+
+/** Tính theo trọng số trên các cột đã nhập */
+export function averageOf(entry: GradeEntry | undefined, weights: [number, number, number]): number | undefined {
   if (!entry) return;
-  let sum = entry.regular.reduce((a, b) => a + b, 0);
-  let weight = entry.regular.length;
-  if (entry.mid !== undefined) { sum += entry.mid * 2; weight += 2; }
-  if (entry.final !== undefined) { sum += entry.final * 3; weight += 3; }
-  return weight ? Math.round((sum / weight) * 10) / 10 : undefined;
+  const process = entry.regular.length ? entry.regular.reduce((a, b) => a + b, 0) / entry.regular.length : undefined;
+  let sum = 0, total = 0;
+  [process, entry.mid, entry.final].forEach((score, i) => {
+    if (score !== undefined) { sum += score * weights[i]; total += weights[i]; }
+  });
+  return total ? Math.round((sum / total) * 10) / 10 : undefined;
 }
 
 export const EVENT_KINDS = {

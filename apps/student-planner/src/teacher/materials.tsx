@@ -13,10 +13,11 @@ import { TeacherPage } from './ui';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' });
 
-const GRADES = Array.from({ length: 12 }, (_, i) => String(i + 1));
+// Khóa tuyển sinh 6 năm gần nhất, ghi theo hai số cuối (VD: "26")
+const GRADES = Array.from({ length: 6 }, (_, i) => String(new Date().getFullYear() - 5 + i).slice(-2));
 const gradeNum = (g?: string) => (g ? Number(g) : 99);
 
-/** Tab "Giáo án": chia theo khối → lớp */
+/** Tab "Giáo án": chia theo khóa → lớp */
 export function TeacherMaterials() {
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
   const { classes, materials } = useScopedTeacher();
@@ -39,13 +40,13 @@ export function TeacherMaterials() {
     && (classId === 'all' || m.classId === classId)
     && (!q || m.title.toLowerCase().includes(q) || m.body.toLowerCase().includes(q)));
 
-  // Nhóm: khối → môn → lớp
+  // Nhóm: khóa → môn → lớp
   const groups = new Map<string, { sort: [number, string, string]; list: Material[] }>();
   for (const m of items) {
     const g = classes.find((x) => x.id === m.classId);
     const gr = gradeFor(m);
     const sb = subjectFor(m);
-    const key = [gr ? `Khối ${gr}` : 'Chưa phân khối', sb ?? 'Chưa phân môn', g && `Lớp ${g.name}`].filter(Boolean).join(' · ');
+    const key = [gr ? `Khóa ${gr}` : 'Chưa phân khóa', sb ?? 'Chưa phân môn', g && `Lớp ${g.name}`].filter(Boolean).join(' · ');
     const entry = groups.get(key) ?? { sort: [gradeNum(gr), sb ?? '~', g?.name ?? ''] as [number, string, string], list: [] };
     entry.list.push(m);
     groups.set(key, entry);
@@ -59,8 +60,8 @@ export function TeacherMaterials() {
       {materials.length > 0 && <Input icon="search-outline" placeholder="Tìm giáo án..." value={query} onChangeText={setQuery} />}
       {grades.length > 0 && (
         <Chips>
-          <Chip label="Mọi khối" active={grade === 'all'} onPress={() => { setGrade('all'); setClassId('all'); }} />
-          {grades.map((g) => <Chip key={g ?? 'none'} label={g ? `Khối ${g}` : 'Chưa phân khối'} active={grade === (g ?? 'none')} onPress={() => { setGrade(g ?? 'none'); setClassId('all'); }} />)}
+          <Chip label="Mọi khóa" active={grade === 'all'} onPress={() => { setGrade('all'); setClassId('all'); }} />
+          {grades.map((g) => <Chip key={g ?? 'none'} label={g ? `Khóa ${g}` : 'Chưa phân khóa'} active={grade === (g ?? 'none')} onPress={() => { setGrade(g ?? 'none'); setClassId('all'); }} />)}
         </Chips>
       )}
       {subjects.length > 0 && (
@@ -75,7 +76,7 @@ export function TeacherMaterials() {
           {classOptions.map((g) => <Chip key={g.id} label={g.name} active={classId === g.id} onPress={() => setClassId(g.id)} />)}
         </Chips>
       )}
-      {!materials.length && <Empty icon="document-text-outline" text="Lưu giáo án, bài giảng, đề cương hoặc tệp PDF/Word/slide, sắp xếp theo khối và lớp." />}
+      {!materials.length && <Empty icon="document-text-outline" text="Lưu giáo án, bài giảng, đề cương hoặc tệp PDF/Word/slide, sắp xếp theo khóa và lớp." />}
       {!!materials.length && !items.length && <Empty icon="search-outline" text="Không có giáo án phù hợp." />}
       {sections.map(([title, list]) => (
         <View key={title}>
@@ -121,7 +122,7 @@ export function TeacherMaterialDetail() {
   return (
     <TeacherPage>
       <Text style={s.h1}>{material.title}</Text>
-      <Text style={[s.sub, { marginBottom: 12 }]}>{[(group ? gradeOf(group) : material.grade) && `Khối ${group ? gradeOf(group) : material.grade}`, group ? `Lớp ${group.name}` : 'Không gắn lớp', (group?.subject ?? material.subject)].filter(Boolean).join(' · ')} · Cập nhật {when(material.updatedAt)}</Text>
+      <Text style={[s.sub, { marginBottom: 12 }]}>{[(group ? gradeOf(group) : material.grade) && `Khóa ${group ? gradeOf(group) : material.grade}`, group ? `Lớp ${group.name}` : 'Không gắn lớp', (group?.subject ?? material.subject)].filter(Boolean).join(' · ')} · Cập nhật {when(material.updatedAt)}</Text>
       {!!material.body && <Card><Text selectable style={{ color: c.text, fontSize: 15, lineHeight: 22 }}>{material.body}</Text></Card>}
       {material.files.length > 0 && (
         <>
@@ -193,7 +194,7 @@ export function TeacherMaterialForm() {
 
   return (
     <TeacherPage form>
-      <Field label="Tên giáo án / bài giảng *"><Input accessibilityLabel="Tên giáo án" placeholder="VD: Bài 5 – Hàm số bậc hai" value={title} onChangeText={setTitle} style={{ marginBottom: 0 }} /></Field>
+      <Field label="Tên giáo án / bài giảng *"><Input accessibilityLabel="Tên giáo án" placeholder="VD: Chương 3 – Cây cân bằng" value={title} onChangeText={setTitle} style={{ marginBottom: 0 }} /></Field>
       {classes.length > 0 && (
         <Field label="Lớp (không bắt buộc)">
           <Chips>
@@ -203,7 +204,7 @@ export function TeacherMaterialForm() {
         </Field>
       )}
       {!classId && (
-        <Field label="Khối (không bắt buộc)">
+        <Field label="Khóa (không bắt buộc)">
           <Chips>
             <Chip label="Chung" active={!grade} onPress={() => setGrade(undefined)} />
             {GRADES.map((g) => <Chip key={g} label={g} active={grade === g} onPress={() => setGrade(g)} />)}
@@ -212,7 +213,7 @@ export function TeacherMaterialForm() {
       )}
       {!classId && (
         <Field label="Môn (không bắt buộc)">
-          <Input accessibilityLabel="Môn" placeholder="VD: Toán" value={subject} onChangeText={setSubject} style={{ marginBottom: 6 }} />
+          <Input accessibilityLabel="Môn" placeholder="VD: Cấu trúc dữ liệu" value={subject} onChangeText={setSubject} style={{ marginBottom: 6 }} />
           {[...new Set(classes.map((g) => g.subject.trim()))].length > 0 && (
             <Chips>{[...new Set(classes.map((g) => g.subject.trim()))].map((sb) => <Chip key={sb} label={sb} active={subject.trim() === sb} onPress={() => setSubject(sb)} />)}</Chips>
           )}

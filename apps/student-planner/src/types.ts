@@ -3,11 +3,11 @@ import type { ComponentProps } from 'react';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Một cột điểm của môn học, ví dụ "Giữa kỳ" hệ số 30 */
+/** Một cột điểm của môn học, ví dụ "Giữa kỳ" trọng số 0.2 */
 export type GradeColumn = {
   id: string;
   name: string;
-  weight: number; // hệ số / trọng số (tính theo tỉ lệ, 10-30-60 hay 1-2-3 đều được)
+  weight: number; // trọng số (tính theo tỉ lệ, 0.2-0.2-0.6 hay 20-20-60 đều được)
   score?: number; // thang 10, chưa nhập thì để trống
 };
 

@@ -115,8 +115,8 @@ export default function ExamForm() {
       <FormCard icon="bag-check" title={`Mang theo${items.length ? ` · ${items.length}` : ''}`}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 4 }}>
           {items.map((it) => (
-            <Pressable key={it.id} onPress={() => setItems((x) => x.filter((q) => q.id !== it.id))} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 7, paddingLeft: 11, paddingRight: 8, borderRadius: 8, borderWidth: 1, borderColor: c.border, backgroundColor: c.card, marginRight: 6, marginBottom: 6, opacity: pressed ? 0.6 : 1 })}>
-              <Text style={{ color: c.text, fontSize: 13 }}>{it.text}</Text>
+            <Pressable key={it.id} onPress={() => setItems((x) => x.filter((q) => q.id !== it.id))} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 7, paddingLeft: 11, paddingRight: 8, borderRadius: 8, borderWidth: 1, borderColor: c.border, backgroundColor: c.card, marginRight: 6, marginBottom: 6, maxWidth: '100%', opacity: pressed ? 0.6 : 1 })}>
+              <Text style={{ flexShrink: 1, color: c.text, fontSize: 13 }}>{it.text}</Text>
               <Icon name="close" size={14} color={c.muted} />
             </Pressable>
           ))}

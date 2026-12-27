@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
-import { ReactNode, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View, useColorScheme } from 'react-native';
+import { ReactNode, useContext, useMemo, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View, useColorScheme } from 'react-native';
 import { showAlert } from './dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScoped, useStore } from './store';
@@ -27,11 +28,11 @@ export function useColors(): Colors {
   return (theme === 'system' ? scheme === 'dark' : theme === 'dark') ? dark : light;
 }
 
-const makeStyles = (c: Colors) =>
+const makeStyles = (c: Colors, bottom: number) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
     pad: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 100 },
-    formPad: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 },
+    formPad: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 + bottom },
     input: {
       backgroundColor: c.card, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, marginBottom: 10,
       color: c.text, borderWidth: 1, borderColor: c.border, fontSize: 15,
@@ -51,7 +52,24 @@ const makeStyles = (c: Colors) =>
 
 export function useS() {
   const c = useColors();
-  return useMemo(() => makeStyles(c), [c]);
+  const { bottom } = useSafeAreaInsets();
+  return useMemo(() => makeStyles(c, bottom), [c, bottom]);
+}
+
+/** Thanh tab và đầu trang chừa đúng phần tai thỏ / vạch Home của từng máy */
+export function useBarOptions() {
+  const c = useColors();
+  const { top, bottom } = useSafeAreaInsets();
+  return {
+    tabBarActiveTintColor: c.primary,
+    tabBarInactiveTintColor: c.muted,
+    tabBarLabelStyle: { fontSize: 11, lineHeight: 15, fontWeight: '600' as const },
+    tabBarStyle: { backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border, height: 62 + bottom, paddingTop: 4, paddingBottom: 4 + bottom, elevation: 0 },
+    headerStyle: { backgroundColor: c.bg, ...(Platform.OS === 'web' ? { height: 52 + top } : {}) },
+    headerShadowVisible: false,
+    headerTitleStyle: { fontWeight: '800' as const, fontSize: 26, letterSpacing: -0.7, color: c.text },
+    headerTitleAlign: 'left' as const,
+  };
 }
 
 export const Icon = ({ name, size = 20, color }: { name: IconName; size?: number; color?: string }) => {
@@ -141,8 +159,11 @@ export const ListRow = ({ children, onPress, last }: { children: ReactNode; onPr
 /** Nút "+" nổi */
 export const FAB = ({ onPress, bottom = 20, icon = 'add' }: { onPress: () => void; bottom?: number; icon?: IconName }) => {
   const c = useColors();
+  const insets = useSafeAreaInsets();
+  // Màn hình có thanh tab thì thanh tab đã chừa vạch Home; màn hình không có tab thì nút tự chừa
+  const inTabs = !!useContext(BottomTabBarHeightContext);
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ position: 'absolute', right: 20, bottom, width: 56, height: 56, borderRadius: 16, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress} style={({ pressed }) => ({ position: 'absolute', right: 20, bottom: bottom + (inTabs ? 0 : insets.bottom), width: 56, height: 56, borderRadius: 16, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
       <Ionicons name={icon} size={28} color={c.onPrimary} />
     </Pressable>
   );

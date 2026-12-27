@@ -28,14 +28,14 @@ export default function SemesterListScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
               {cum.credits ? (
                 <>
-                  <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: c.primary, fontVariant: ['tabular-nums'] }}>{cum.avg10.toFixed(2)}</Text>
-                  <Text style={{ fontSize: 16, color: c.muted, fontWeight: '600' }}> / 10 · {rank(cum.avg10)}</Text>
+                  <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: c.primary, fontVariant: ['tabular-nums'] }}>{cum.avg4.toFixed(2)}</Text>
+                  <Text style={{ fontSize: 16, color: c.muted, fontWeight: '600' }}> / 4 · {rank(cum.avg4)}</Text>
                 </>
               ) : (
                 <Text style={[s.sub, { marginTop: 6 }]}>Nhập điểm cho các môn học để tính điểm trung bình.</Text>
               )}
             </View>
-            <Text style={[s.sub, { marginTop: 2 }]}>{semesters.length} học kỳ · {subjects.length} môn học</Text>
+            <Text style={[s.sub, { marginTop: 2 }]}>{semesters.length} học kỳ · {subjects.length} môn học{cum.credits ? ` · ${cum.credits} tín chỉ · Hệ 10: ${cum.avg10.toFixed(2)}` : ''}</Text>
           </View>
         }
         ListEmptyComponent={<Empty icon="school-outline" text="Chưa có học kỳ nào" />}
@@ -65,7 +65,7 @@ export default function SemesterListScreen() {
                 <Text style={s.sub}>{range || 'Chưa đặt thời gian'}</Text>
                 <Text style={[s.sub, { fontSize: 12 }]}>{subs.length} môn học</Text>
               </View>
-              {gpa.credits > 0 && <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, marginRight: 8, fontVariant: ['tabular-nums'] }}>{gpa.avg10.toFixed(2)}</Text>}
+              {gpa.credits > 0 && <Text style={{ fontSize: 20, fontWeight: '800', color: c.text, marginRight: 8, fontVariant: ['tabular-nums'] }}>{gpa.avg4.toFixed(2)}</Text>}
               <Icon name="chevron-forward" size={18} color={c.muted} />
             </ListRow>
           );

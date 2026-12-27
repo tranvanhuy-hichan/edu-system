@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useStore } from '../../store';
 import type { GradeColumn } from '../../types';
-import { DAYS, neededAverage, PRIORITIES, rank, subjectResult, timeLeft } from '../../utils';
+import { DAYS, letterOf, neededAverage, PRIORITIES, subjectResult, timeLeft } from '../../utils';
 import { AbsentMeter, Button, confirm, Empty, Header, Icon, IconButton, ListRow, Pill, Section, useColors, useS } from '../../ui';
 
 /** Ô nhập điểm của một cột; lưu khi rời khỏi ô, để trống = chưa có điểm */
@@ -24,7 +24,6 @@ function ScoreInput({ value, onCommit }: { value?: number; onCommit: (v: number 
     <TextInput
       value={text}
       onChangeText={setText}
-      onEndEditing={commit}
       onBlur={commit}
       keyboardType="decimal-pad"
       placeholder="–"
@@ -56,13 +55,13 @@ export default function SubjectDetail() {
   const totalW = sub.grades.reduce((a, g) => a + g.weight, 0);
   const setScore = (gid: string, v: number | undefined) =>
     updateSubject(id, { grades: sub.grades.map((g: GradeColumn) => (g.id === gid ? { ...g, score: v } : g)) });
-  const targets = [{ v: 8, l: 'Giỏi' }, { v: 6.5, l: 'Khá' }, { v: 5, l: 'Trung bình' }]
+  const targets = [{ v: 8.5, l: 'A' }, { v: 7, l: 'B' }, { v: 5.5, l: 'C' }, { v: 4, l: 'D' }]
     .map((x) => ({ ...x, need: neededAverage(sub.grades, x.v) }))
     .filter((x) => x.need !== undefined && x.need <= 10);
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
-      <Header kicker={sub.credits > 0 ? `Hệ số môn ${sub.credits}` : 'Môn nhận xét'} title={sub.name} sub={sub.teacher || 'Chưa có giáo viên'} color={sub.color} />
+      <Header kicker={sub.credits > 0 ? `${sub.credits} tín chỉ` : 'Không tính GPA'} title={sub.name} sub={sub.teacher || 'Chưa có giảng viên'} color={sub.color} />
 
       <Section text="Bảng điểm" />
       {sub.grades.length === 0 ? (
@@ -73,7 +72,7 @@ export default function SubjectDetail() {
             <Text style={{ fontSize: 40, fontWeight: '800', letterSpacing: -1.5, color: res.score === undefined ? c.muted : c.primary, fontVariant: ['tabular-nums'] }}>
               {res.score === undefined ? '–' : res.score.toFixed(2)}
             </Text>
-            {res.score !== undefined && <Text style={{ color: c.muted, fontWeight: '600', fontSize: 16 }}>/ 10 · {rank(res.score)}</Text>}
+            {res.score !== undefined && <Text style={{ color: c.muted, fontWeight: '600', fontSize: 16 }}>/ 10 · {letterOf(res.score).letter} ({letterOf(res.score).point.toFixed(1)})</Text>}
           </View>
           <View style={{ flexDirection: 'row', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
             {res.score === undefined ? <Pill text="Chưa có điểm" color={c.muted} /> : res.complete ? <Pill text="Đã đủ điểm" color={c.success} icon="checkmark" /> : <Pill text={`Tạm tính · ${res.filled}/${res.total} cột`} color={c.warning} />}
@@ -82,7 +81,7 @@ export default function SubjectDetail() {
             <ListRow key={g.id} last={i === sub.grades.length - 1}>
               <View style={{ flex: 1 }}>
                 <Text style={s.title}>{g.name}</Text>
-                <Text style={s.sub}>Hệ số {g.weight}{totalW ? ` · ${Math.round((g.weight / totalW) * 100)}%` : ''}</Text>
+                <Text style={s.sub}>Trọng số {g.weight}{totalW ? ` · ${Math.round((g.weight / totalW) * 100)}%` : ''}</Text>
               </View>
               <ScoreInput key={`${g.id}-${g.score}`} value={g.score} onCommit={(v) => setScore(g.id, v)} />
             </ListRow>

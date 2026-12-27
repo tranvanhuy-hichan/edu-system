@@ -1,11 +1,11 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Card, Empty, Icon, IconBadge, IconButton, ListRow, Pill, Section, useColors, useS } from '../ui';
+import { Button, Card, Empty, Icon, IconBadge, IconButton, ListRow, Pill, Section, useBarOptions, useColors, useS } from '../ui';
 import type { IconName } from '../types';
 import { dayKey, DAYS, weekStart } from '../utils';
 import { addDays, dateForDay, lessonKey, lessonsOn, longDay, shortDay, startsAt } from './lessons';
@@ -70,7 +70,7 @@ function TeacherToday() {
   const stats = [
     { value: String(lessons.length), label: 'Tiết hôm nay', color: undefined as string | undefined },
     { value: String(pending), label: 'Cần chấm', color: overdue ? c.danger : undefined },
-    { value: String(students), label: 'Học sinh', color: undefined },
+    { value: String(students), label: 'Sinh viên', color: undefined },
   ];
 
   return (
@@ -105,7 +105,7 @@ function TeacherToday() {
           ) : (
             <>
               <Icon name="person-add-outline" size={15} color={on} />
-              <Text style={{ color: on, fontSize: 13, fontWeight: '700', flex: 1 }}>Thêm tên, trường và tổ bộ môn của bạn</Text>
+              <Text style={{ color: on, fontSize: 13, fontWeight: '700', flex: 1 }}>Thêm tên, trường và khoa của bạn</Text>
               <Icon name="chevron-forward" size={14} color={on} />
             </>
           )}
@@ -183,7 +183,7 @@ function TeacherToday() {
           <Icon name="ribbon-outline" size={20} color={c.primary} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={s.title}>Sổ điểm</Text>
-            <Text numberOfLines={1} style={s.sub}>{classes.length ? 'Điểm thường xuyên, giữa kỳ, cuối kỳ từng lớp' : 'Thêm lớp để bắt đầu nhập điểm'}</Text>
+            <Text numberOfLines={1} style={s.sub}>{classes.length ? 'Điểm quá trình, giữa kỳ, cuối kỳ từng lớp' : 'Thêm lớp để bắt đầu nhập điểm'}</Text>
           </View>
           <Icon name="chevron-forward" size={18} color={c.muted} />
         </ListRow>
@@ -192,7 +192,7 @@ function TeacherToday() {
           <>
             <Section text="Bắt đầu nhanh" />
             {[
-              { done: classes.length > 0, icon: 'people-outline', title: 'Thêm lớp dạy', sub: 'Tên lớp, môn, khối và danh sách học sinh', go: () => nav.navigate('TeacherClassForm') },
+              { done: classes.length > 0, icon: 'people-outline', title: 'Thêm lớp dạy', sub: 'Tên lớp, môn, khóa và danh sách sinh viên', go: () => nav.navigate('TeacherClassForm') },
               { done: plans.length > 0, icon: 'calendar-outline', title: 'Xếp lịch dạy', sub: 'Tiết dạy lặp hàng tuần, báo trùng giờ', go: () => nav.navigate('TeacherClassForm') },
               { done: materials.length > 0, icon: 'document-text-outline', title: 'Lưu giáo án', sub: 'Soạn nội dung hoặc đính kèm PDF, Word, slide', go: () => nav.navigate('TeacherMaterialForm') },
               { done: tasks.length > 0, icon: 'clipboard-outline', title: 'Theo dõi bài nộp', sub: 'Ghi nhận bài đã nộp và chấm điểm', go: () => nav.navigate('TeacherClassForm') },
@@ -313,7 +313,7 @@ function TeacherClasses() {
         <Card key={group.id} onPress={() => nav.navigate('TeacherClass', { id: group.id })}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <IconBadge name="people-outline" color={c.primary} />
-            <View style={{ flex: 1 }}><Text style={s.title}>{group.name}</Text><Text style={s.sub}>{group.subject} · {group.learners.filter((learner) => !learner.inactive).length} học sinh</Text></View>
+            <View style={{ flex: 1 }}><Text style={s.title}>{group.name}</Text><Text style={s.sub}>{group.subject} · {group.learners.filter((learner) => !learner.inactive).length} sinh viên</Text></View>
             <Icon name="chevron-forward" size={16} color={c.muted} />
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
@@ -369,14 +369,11 @@ function tabIcon(name: IconName) {
 
 export function TeacherTabs() {
   const c = useColors();
+  const barOptions = useBarOptions();
   const nav = useNavigation<NavigationProp<TeacherRoutes>>();
   return (
     <Tabs.Navigator screenOptions={{
-      headerShadowVisible: false, headerTitleAlign: 'left', headerTitleStyle: { fontWeight: '800', fontSize: 26, letterSpacing: -0.7, color: c.text },
-      headerStyle: { backgroundColor: c.bg, ...(Platform.OS === 'web' ? { height: 52 } : {}) },
-      tabBarActiveTintColor: c.primary, tabBarInactiveTintColor: c.muted,
-      tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-      tabBarStyle: { backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border, height: Platform.OS === 'web' ? 70 : 62, paddingTop: 6, paddingBottom: Platform.OS === 'web' ? 14 : 8, elevation: 0 },
+      ...barOptions,
       headerRight: () => (
         <Pressable accessibilityRole="button" accessibilityLabel="Cài đặt" onPress={() => nav.navigate('Cài đặt')} style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
           <Icon name="settings-outline" size={23} color={c.primary} />

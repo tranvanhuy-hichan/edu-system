@@ -2,16 +2,16 @@
 
 <p align="center"><img src="assets/logo.png" width="120" alt="Planner" /></p>
 
-Ứng dụng **React Native (Expo)** cho học sinh và giáo viên. Lần đầu mở app, bạn chọn **Học sinh** hoặc **Giáo viên**. Có thể chuyển lại trong **Cài đặt → Chế độ sử dụng**. Dữ liệu của mỗi chế độ được lưu riêng trên thiết bị.
+Ứng dụng **React Native (Expo)** cho sinh viên và giảng viên. Lần đầu mở app, bạn chọn **Sinh viên** hoặc **Giảng viên**. Có thể chuyển lại trong **Cài đặt → Chế độ sử dụng**. Dữ liệu của mỗi chế độ được lưu riêng trên thiết bị.
 
-## Chế độ giáo viên
+## Chế độ giảng viên
 
 - Lịch dạy theo tuần, xếp tiết một lần hoặc lặp hằng tuần, đổi ngày giờ hoặc phòng cho từng buổi và bật nhắc trước giờ dạy trên điện thoại.
-- Danh sách lớp, nhập nhiều tên học sinh cùng lúc, điểm danh có mặt, vắng, có phép và đi muộn.
+- Danh sách lớp, nhập nhiều tên sinh viên cùng lúc, điểm danh có mặt, vắng, có phép và đi muộn.
 - Sổ dạy học theo buổi, xem nội dung tiết trước và ghi việc cần làm cho tiết sau.
-- Theo dõi bài chưa nộp, đã nộp và đã chấm. Lưu điểm và nhận xét, xuất báo cáo lớp dạng CSV để mở bằng Excel.
+- Theo dõi bài chưa nộp, đã nộp và đã chấm. Sổ điểm quá trình · giữa kỳ · cuối kỳ với trọng số chọn cho từng lớp. Lưu điểm và nhận xét, xuất báo cáo lớp dạng CSV để mở bằng Excel.
 
-## Chế độ học sinh
+## Chế độ sinh viên
 
 **Hôm nay**
 - Tổng quan trong ngày: tiết đang học / sắp học (kèm đếm ngược), bài tập cần chú ý, thời gian tập trung.
@@ -19,17 +19,17 @@
 
 **Học kỳ & hồ sơ**
 - Nhiều học kỳ: môn học, lịch, bài tập và ghi chú tách riêng theo kỳ; có thể lưu trữ kỳ cũ.
-- Điểm trung bình từng học kỳ và các học kỳ, kèm xếp loại học lực (Giỏi, Khá, Trung bình, Yếu, Kém).
-- Hồ sơ học sinh (họ tên, mã học sinh, trường, lớp); app nhắc điền khi mở lần đầu.
+- Điểm trung bình từng học kỳ và các học kỳ, thang 4, kèm xếp loại (Xuất sắc, Giỏi, Khá, Trung bình, Yếu, Kém).
+- Hồ sơ sinh viên (họ tên, mã sinh viên, trường, lớp sinh hoạt); app nhắc điền khi mở lần đầu.
 
 **Lịch học**
 - Thời khóa biểu theo thứ, báo trùng giờ, nhắc trước giờ học (lặp hằng tuần).
 - Lịch tháng xem bài tập và tiết học theo ngày.
 
 **Môn học & điểm**
-- Mỗi môn có màu, giáo viên, hệ số môn (1 bình thường, 2 môn chuyên, 0 môn nhận xét) và **các cột điểm có hệ số** theo THPT: thường xuyên hệ số 1, giữa kỳ hệ số 2, cuối kỳ hệ số 3 (có sẵn mẫu 2, 3 hoặc 4 cột thường xuyên, hoặc tự định nghĩa).
-- Điểm môn = Σ(điểm × hệ số) ÷ Σ hệ số, quy đổi thang 4 (A/B/C/D), cho biết **điểm cần đạt** ở các cột còn lại.
-- Điểm trung bình chỉ tính môn đã đủ điểm; môn mới có một phần điểm được ghi là tạm tính.
+- Mỗi môn có màu, giảng viên, số tín chỉ (0 = không tính GPA) và **các cột điểm có trọng số**, có sẵn bộ 0.2 · 0.2 · 0.6, 0.3 · 0.7, 0.4 · 0.6 hoặc tự định nghĩa.
+- Điểm môn = Σ(điểm × trọng số) ÷ Σ trọng số, quy đổi điểm chữ (A, B+, B... F) và thang 4, cho biết **điểm cần đạt** ở các cột còn lại.
+- GPA tính theo tín chỉ; môn mới có một phần điểm được ghi là tạm tính.
 
 **Bài tập**
 - Loại (bài tập, thi, dự án), mức ưu tiên, mô tả, hạn nộp; nhắc trước hạn.
@@ -40,7 +40,7 @@
 - Checklist việc cần làm, **ảnh đính kèm** (chụp bảng, tài liệu hoặc chọn từ thư viện) và **tệp đính kèm** (PDF, Word, Excel, slide... tối đa 50 MB mỗi tệp); chạm vào tệp để mở hoặc chia sẻ sang app khác.
 
 **Lịch thi**
-- Mỗi kỳ thi có môn, loại (kiểm tra giữa kỳ / thi cuối kỳ / kiểm tra thường xuyên), ngày giờ, thời lượng, phòng thi, số báo danh, hình thức và danh sách đồ **mang theo** (thẻ học sinh, máy tính...).
+- Mỗi kỳ thi có môn, loại (thi giữa kỳ / thi cuối kỳ / kiểm tra quá trình), ngày giờ, thời lượng, phòng thi, số báo danh, hình thức và danh sách đồ **mang theo** (thẻ sinh viên, máy tính...).
 - Đếm ngược theo từng học kỳ; nhắc tối hôm trước thi (kèm các món chưa chuẩn bị) và trước giờ thi 2 tiếng; tóm tắt buổi sáng có cả kỳ thi trong ngày.
 
 **Trợ lý AI (Google Gemini)**
@@ -104,7 +104,7 @@ npx expo-doctor          # kiểm tra cấu hình và phiên bản thư viện
 
 ## Lưu ý
 
-- **Thông báo hẹn giờ** hoạt động đầy đủ trên thiết bị thật; trên Android, Expo Go bị hạn chế nên cần build bản cài đặt (development build hoặc APK) để dùng ổn định.
+- Bản web không hẹn được thông báo. **Thông báo hẹn giờ** hoạt động đầy đủ trên thiết bị thật; trên Android, Expo Go bị hạn chế nên cần build bản cài đặt (development build hoặc APK) để dùng ổn định.
 - **Camera và thư viện ảnh** cần chạy trên điện thoại thật. Trên bản web, ảnh được lưu dạng nhúng nên không bền bằng trên điện thoại.
 - Date picker không chạy trên bản web.
 - Dữ liệu chỉ nằm trên thiết bị. **Bản sao lưu hiện chỉ gồm dữ liệu dạng chữ, chưa gồm ảnh và tệp đính kèm** — chuyển sang máy khác thì ghi chú còn nhưng ảnh và tệp sẽ mất.

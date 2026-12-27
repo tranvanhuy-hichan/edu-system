@@ -73,7 +73,7 @@ function ModeSettings() {
       <View style={{ padding: 12 }}>
         <ModeOptions value={mode} onChange={(next) => {
           if (next === mode) return;
-          showAlert(`Chuyển sang chế độ ${next === 'teacher' ? 'Giáo viên' : 'Học sinh'}?`, 'Dữ liệu của cả hai chế độ đều được giữ nguyên.',
+          showAlert(`Chuyển sang chế độ ${next === 'teacher' ? 'Giảng viên' : 'Sinh viên'}?`, 'Dữ liệu của cả hai chế độ đều được giữ nguyên.',
             [{ text: 'Hủy', style: 'cancel' }, { text: 'Chuyển', onPress: () => setMode(next) }]);
         }} />
       </View>
@@ -108,8 +108,8 @@ function TeacherSettings() {
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       <ModeSettings />
       <Group title="Hồ sơ">
-        <Row icon="person-circle-outline" label={profile?.name || 'Hồ sơ giáo viên'} last
-          hint={[profile?.school, profile?.department].filter(Boolean).join(' · ') || 'Tên, trường, tổ bộ môn'}
+        <Row icon="person-circle-outline" label={profile?.name || 'Hồ sơ giảng viên'} last
+          hint={[profile?.school, profile?.department].filter(Boolean).join(' · ') || 'Tên, trường, khoa'}
           onPress={() => nav.navigate('TeacherProfile')} right={<Icon name="chevron-forward" size={18} color={c.muted} />} />
       </Group>
       <Group title="Học kỳ">
@@ -126,15 +126,15 @@ function TeacherSettings() {
         <Row icon="share-outline" label="Xuất bản sao lưu" hint="Lưu lớp, sổ dạy, điểm, giáo án, lịch công tác ra tệp JSON"
           onPress={() => exportBackup().catch(() => showAlert('Không xuất được bản sao lưu', 'Kiểm tra khả năng chia sẻ tệp của thiết bị và thử lại.'))} />
         <Row icon="cloud-download-outline" label="Khôi phục từ tệp sao lưu" last
-          hint="Thay toàn bộ dữ liệu giáo viên hiện tại"
-          onPress={() => showAlert('Khôi phục dữ liệu?', 'Dữ liệu giáo viên hiện tại sẽ bị thay bằng nội dung trong tệp.', [
+          hint="Thay toàn bộ dữ liệu giảng viên hiện tại"
+          onPress={() => showAlert('Khôi phục dữ liệu?', 'Dữ liệu giảng viên hiện tại sẽ bị thay bằng nội dung trong tệp.', [
             { text: 'Hủy', style: 'cancel' },
             { text: 'Chọn tệp', style: 'destructive', onPress: async () => {
               try {
                 const text = await pickBackupText();
                 if (text === undefined) return;
                 const err = restoreBackup(text);
-                showAlert(err ? 'Không khôi phục được' : 'Đã khôi phục', err ?? 'Dữ liệu giáo viên đã được nạp lại từ tệp sao lưu.');
+                showAlert(err ? 'Không khôi phục được' : 'Đã khôi phục', err ?? 'Dữ liệu giảng viên đã được nạp lại từ tệp sao lưu.');
               } catch { showAlert('Không đọc được tệp', 'Hãy chọn đúng tệp .json đã xuất từ ứng dụng.'); }
             } },
           ])} />
@@ -188,7 +188,7 @@ function StudentSettings() {
       <Group title="Hồ sơ & học kỳ">
         <Row
           icon="person-circle-outline"
-          label={profile.name.trim() || 'Hồ sơ học sinh'}
+          label={profile.name.trim() || 'Hồ sơ sinh viên'}
           hint={profileComplete(profile) ? `${profile.school} · ${profile.className}${profile.studentId ? ` · ${profile.studentId}` : ''}` : 'Chưa lưu trường và lớp — bấm để thêm'}
           onPress={() => nav.navigate('Profile')}
           right={!profileComplete(profile) ? <Icon name="alert-circle" size={20} color={c.warning} /> : undefined}
@@ -212,6 +212,7 @@ function StudentSettings() {
       </Group>
 
       <Group title="Thông báo">
+        {Platform.OS === 'web' && <Text style={[s.sub, { padding: 14, marginTop: 0 }]}>Bản web không gửi được thông báo. Lời nhắc chỉ có trên app Android và iOS.</Text>}
         <Row
           icon={off ? 'notifications-off-outline' : 'notifications-outline'}
           label="Bật thông báo"
@@ -352,8 +353,8 @@ function StudentSettings() {
       </Group>
 
       <Group title="Khu vực nguy hiểm">
-        <Row icon="trash-outline" danger last label="Xóa dữ liệu học sinh" hint="Môn học, lịch học, bài tập, ghi chú và thống kê"
-          onPress={() => confirm('Xóa toàn bộ dữ liệu học sinh? Không thể hoàn tác.', resetAll)} />
+        <Row icon="trash-outline" danger last label="Xóa dữ liệu sinh viên" hint="Môn học, lịch học, bài tập, ghi chú và thống kê"
+          onPress={() => confirm('Xóa toàn bộ dữ liệu sinh viên? Không thể hoàn tác.', resetAll)} />
       </Group>
 
       <Text style={{ color: c.muted, textAlign: 'center', fontSize: 12 }}>Planner · Dữ liệu được lưu ngay trên thiết bị của bạn</Text>

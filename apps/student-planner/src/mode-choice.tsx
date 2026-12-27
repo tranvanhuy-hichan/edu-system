@@ -5,8 +5,8 @@ import { useMode, type PlannerMode } from './mode';
 import { Button, Icon, useColors, useS } from './ui';
 
 const options = [
-  { mode: 'student' as const, title: 'Học sinh', icon: 'school-outline' as const, points: ['Thời khóa biểu, bài tập, lịch thi', 'Ghi chú, ôn tập, Pomodoro'] },
-  { mode: 'teacher' as const, title: 'Giáo viên', icon: 'clipboard-outline' as const, points: ['Lịch dạy, điểm danh, sổ dạy học', 'Theo dõi và chấm bài nộp'] },
+  { mode: 'student' as const, title: 'Sinh viên', icon: 'school-outline' as const, points: ['Thời khóa biểu, bài tập, lịch thi', 'Ghi chú, ôn tập, Pomodoro'] },
+  { mode: 'teacher' as const, title: 'Giảng viên', icon: 'clipboard-outline' as const, points: ['Lịch dạy, điểm danh, sổ dạy học', 'Theo dõi và chấm bài nộp'] },
 ];
 
 /** Hai thẻ lớn để chọn chế độ; chạm là chọn (chưa áp dụng cho tới khi onChange xử lý) */

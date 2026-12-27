@@ -44,6 +44,7 @@ type TeacherStore = TeacherData & {
   archiveSemester: (id: string, archived: boolean) => void;
   saveClass: (fields: Pick<TeachingClass, 'name' | 'subject' | 'grade'>, id?: string) => string;
   addLearners: (classId: string, names: string[]) => void;
+  setWeights: (classId: string, weights: [number, number, number]) => void;
   editLearner: (classId: string, learnerId: string, fields: Partial<Pick<Learner, 'name' | 'inactive'>>) => void;
   addPlan: (plan: Omit<LessonPlan, 'id' | 'changes' | 'endsBefore'>) => void;
   moveLesson: (lesson: Lesson, time: LessonTime | null) => void;
@@ -102,6 +103,9 @@ export const useTeacher = create<TeacherStore>()(
         }));
         return classId;
       },
+      setWeights: (classId, weights) => set((state) => ({
+        classes: state.classes.map((item) => item.id === classId ? { ...item, weights } : item),
+      })),
       addLearners: (classId, names) => set((state) => ({
         classes: state.classes.map((item) => item.id === classId
           ? { ...item, learners: [...item.learners, ...names.map((name) => ({ name, id: uid() }))] }

@@ -27,13 +27,13 @@ export default function ProfileForm() {
     <ScrollView style={s.screen} contentContainerStyle={s.formPad} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Header
         kicker={firstTime ? 'Chào mừng bạn' : 'Hồ sơ'}
-        title={firstTime ? 'Hoàn tất hồ sơ học sinh' : 'Hồ sơ học sinh'}
+        title={firstTime ? 'Hoàn tất hồ sơ sinh viên' : 'Hồ sơ sinh viên'}
         sub="Thông tin này chỉ lưu trên máy bạn, dùng để cá nhân hóa lời chào và thông báo."
       />
       <Field label="Họ và tên"><Input accessibilityLabel="Họ và tên" containerStyle={{ marginBottom: 0 }} icon="person-outline" placeholder="VD: Trần Văn Huy" value={name} onChangeText={setName} /></Field>
-      <Field label="Mã học sinh"><Input accessibilityLabel="Mã học sinh" containerStyle={{ marginBottom: 0 }} icon="id-card-outline" placeholder="Không bắt buộc" value={studentId} onChangeText={setStudentId} autoCapitalize="characters" /></Field>
-      <Field label="Trường *"><Input accessibilityLabel="Trường" containerStyle={{ marginBottom: 0 }} icon="school-outline" placeholder="VD: THPT Sơn Hà" value={school} onChangeText={setSchool} /></Field>
-      <Field label="Lớp *"><Input accessibilityLabel="Lớp" containerStyle={{ marginBottom: 0 }} icon="people-outline" placeholder="VD: 10A1" value={className} onChangeText={setClassName} autoCapitalize="characters" /></Field>
+      <Field label="Mã sinh viên"><Input accessibilityLabel="Mã sinh viên" containerStyle={{ marginBottom: 0 }} icon="id-card-outline" placeholder="Không bắt buộc" value={studentId} onChangeText={setStudentId} autoCapitalize="characters" /></Field>
+      <Field label="Trường *"><Input accessibilityLabel="Trường" containerStyle={{ marginBottom: 0 }} icon="school-outline" placeholder="VD: Đại học Bách khoa Đà Nẵng" value={school} onChangeText={setSchool} /></Field>
+      <Field label="Lớp sinh hoạt *"><Input accessibilityLabel="Lớp" containerStyle={{ marginBottom: 0 }} icon="people-outline" placeholder="VD: 22T_DT1" value={className} onChangeText={setClassName} autoCapitalize="characters" /></Field>
       <ErrorText text={error} />
       <FormActions submitLabel="Lưu hồ sơ" cancelLabel={firstTime ? 'Để sau' : 'Hủy'} onSubmit={submit} onCancel={() => nav.goBack()} />
       {firstTime && <Text style={[s.sub, { textAlign: 'center' }]}>Bạn có thể cập nhật lại bất cứ lúc nào trong Cài đặt.</Text>}

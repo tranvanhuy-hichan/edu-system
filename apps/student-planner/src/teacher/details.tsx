@@ -16,14 +16,14 @@ function LearnerEditor({ classId, learner, close }: { classId: string; learner: 
   const [name, setName] = useState(learner.name);
   const [error, setError] = useState('');
   const save = () => {
-    if (!name.trim()) return setError('Nhập tên học sinh.');
+    if (!name.trim()) return setError('Nhập tên sinh viên.');
     editLearner(classId, learner.id, { name: name.trim() });
     close();
   };
   return (
     <View style={{ paddingVertical: 10 }}>
       <Field label="Họ và tên">
-        <Input accessibilityLabel="Họ và tên học sinh" value={name} onChangeText={setName} style={{ marginBottom: 0 }} />
+        <Input accessibilityLabel="Họ và tên sinh viên" value={name} onChangeText={setName} style={{ marginBottom: 0 }} />
       </Field>
       <ErrorText text={error} />
       <FormActions submitLabel="Lưu tên" onSubmit={save} onCancel={close} />
@@ -52,7 +52,7 @@ export function TeacherClassDetail() {
   const active = group.learners.filter((learner) => !learner.inactive).length;
   const add = () => {
     const names = roster.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
-    if (!names.length) return setError('Nhập ít nhất một tên học sinh.');
+    if (!names.length) return setError('Nhập ít nhất một tên sinh viên.');
     addLearners(id, names);
     setRoster('');
     setError('');
@@ -67,18 +67,18 @@ export function TeacherClassDetail() {
     <TeacherPage>
       <Card>
         <Text style={s.h1}>{group.name}</Text>
-        <Text style={[s.sub, { marginBottom: 10 }]}>{group.subject} · {active} học sinh</Text>
+        <Text style={[s.sub, { marginBottom: 10 }]}>{group.subject} · {active} sinh viên</Text>
         <Button title="Sửa thông tin lớp" icon="create-outline" variant="secondary" onPress={() => nav.navigate('TeacherClassForm', { id })} />
         <Button title="Thêm tiết dạy" icon="calendar-outline" variant="secondary" onPress={() => nav.navigate('TeacherLessonForm', { classId: id })} />
         <Button title="Sổ điểm" icon="ribbon-outline" variant="secondary" onPress={() => nav.navigate('TeacherGradebook', { id })} />
         <Button title="Xuất CSV cho Excel" icon="download-outline" variant="secondary" onPress={saveReport} />
       </Card>
 
-      <Section text="Danh sách học sinh" />
-      <Button title={showAdd ? 'Đóng ô nhập danh sách' : 'Thêm học sinh'} icon={showAdd ? 'close' : 'add'} onPress={() => { setError(''); setShowAdd(!showAdd); }} />
+      <Section text="Danh sách sinh viên" />
+      <Button title={showAdd ? 'Đóng ô nhập danh sách' : 'Thêm sinh viên'} icon={showAdd ? 'close' : 'add'} onPress={() => { setError(''); setShowAdd(!showAdd); }} />
       {showAdd && <Card>
-        <Field label="Tên học sinh">
-          <Input accessibilityLabel="Tên học sinh mới" placeholder="Mỗi tên trên một dòng" multiline value={roster} onChangeText={setRoster}
+        <Field label="Tên sinh viên">
+          <Input accessibilityLabel="Tên sinh viên mới" placeholder="Mỗi tên trên một dòng" multiline value={roster} onChangeText={setRoster}
             style={{ minHeight: 76, marginBottom: 0, textAlignVertical: 'top' }} />
         </Field>
         <ErrorText text={error} />
@@ -185,7 +185,7 @@ export function TeacherLessonDetail() {
       <Section text="Điểm danh" />
       {learners.length > 0 ? (
         <>
-          <Text style={[s.sub, { marginBottom: 8 }]}>{learners.filter((learner) => attendance[learner.id]).length}/{learners.length} học sinh đã ghi</Text>
+          <Text style={[s.sub, { marginBottom: 8 }]}>{learners.filter((learner) => attendance[learner.id]).length}/{learners.length} sinh viên đã ghi</Text>
           <Button title="Đánh dấu có mặt cho các em chưa ghi" variant="secondary" icon="checkmark-done-outline"
             onPress={() => setAttendance((current) => ({
               ...Object.fromEntries(learners.filter((learner) => !learner.inactive).map((learner) => [learner.id, 'present' as const])),
@@ -244,7 +244,7 @@ export function TeacherTaskDetail() {
       </Card>
       <Text style={[s.sub, { marginBottom: 10 }]}>{active.filter((learner) => task.reviews[learner.id]?.status === 'graded').length}/{active.length} đã chấm</Text>
       <Button title="Sửa thông tin bài" icon="create-outline" variant="secondary" onPress={() => nav.navigate('TeacherTaskForm', { id })} />
-      <Segmented value={filter} onChange={setFilter} options={[{ key: 'all', label: 'Tất cả học sinh' }, { key: 'received', label: 'Chờ chấm' }]} />
+      <Segmented value={filter} onChange={setFilter} options={[{ key: 'all', label: 'Tất cả sinh viên' }, { key: 'received', label: 'Chờ chấm' }]} />
       {!learners.length && <Button title="Mở danh sách lớp" variant="secondary" onPress={() => nav.navigate('TeacherClass', { id: group.id })} />}
       {!!learners.length && !entries.length && <Text style={s.sub}>Không có bài đã nộp chờ chấm.</Text>}
       {entries.map((learner) => {

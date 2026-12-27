@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNavigationContainerRef, DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Platform, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import CalendarScreen from './src/screens/CalendarScreen';
@@ -43,7 +43,7 @@ import { TeacherMaterialDetail, TeacherMaterialForm } from './src/teacher/materi
 import { startTeacherReminders } from './src/teacher/reminders';
 import { useTeacher } from './src/teacher/store';
 import type { IconName } from './src/types';
-import { useColors } from './src/ui';
+import { useBarOptions, useColors } from './src/ui';
 
 const navRef = createNavigationContainerRef<any>();
 const Tab = createBottomTabNavigator();
@@ -62,24 +62,14 @@ const form = (what: string) => ({ route }: { route: { params?: object } }) => ({
 });
 
 function Tabs() {
-  const c = useColors();
+  const barOptions = useBarOptions();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: c.primary,
-        tabBarInactiveTintColor: c.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarStyle: { backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border, height: Platform.OS === 'web' ? 70 : 62, paddingTop: 6, paddingBottom: Platform.OS === 'web' ? 14 : 8, elevation: 0 },
-        headerStyle: { backgroundColor: c.bg, ...(Platform.OS === 'web' ? { height: 52 } : {}) },
-        headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '800', fontSize: 26, letterSpacing: -0.7, color: c.text },
-        headerTitleAlign: 'left',
-      }}>
+    <Tab.Navigator screenOptions={barOptions}>
       <Tab.Screen name="Hôm nay" component={TodayScreen} options={{ ...tab('home', 'home-outline'), headerShown: false }} />
       <Tab.Screen name="Lịch học" component={ScheduleScreen} options={tab('calendar', 'calendar-outline')} />
       <Tab.Screen name="Deadline" component={DeadlineScreen} options={{ ...tab('alarm', 'alarm-outline'), title: 'Bài tập' }} />
       <Tab.Screen name="Ghi chú" component={NotesScreen} options={tab('document-text', 'document-text-outline')} />
-      <Tab.Screen name="Pomodoro" component={PomodoroScreen} options={tab('timer', 'timer-outline')} />
+      <Tab.Screen name="Pomodoro" component={PomodoroScreen} options={{ ...tab('timer', 'timer-outline'), tabBarLabel: 'Tập trung' }} />
     </Tab.Navigator>
   );
 }
@@ -138,7 +128,7 @@ export default function App() {
                 <Stack.Screen name="TeacherEvents" component={TeacherEvents} options={{ title: 'Lịch công tác' }} />
                 <Stack.Screen name="TeacherEventForm" component={TeacherEventForm} options={form('lịch công tác')} />
                 <Stack.Screen name="TeacherSemesters" component={TeacherSemesters} options={{ title: 'Học kỳ' }} />
-                <Stack.Screen name="TeacherProfile" component={TeacherProfileForm} options={{ title: 'Hồ sơ giáo viên', presentation: 'modal' }} />
+                <Stack.Screen name="TeacherProfile" component={TeacherProfileForm} options={{ title: 'Hồ sơ giảng viên', presentation: 'modal' }} />
                 <Stack.Screen name="TeacherReview" component={TeacherReviewForm} options={{ title: 'Kết quả bài làm', presentation: 'modal' }} />
               </Stack.Group>
             ) : (
@@ -152,7 +142,7 @@ export default function App() {
                 <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Tổng kết tuần' }} />
                 <Stack.Screen name="SemesterList" component={SemesterListScreen} options={{ title: 'Học kỳ' }} />
                 <Stack.Screen name="SemesterForm" component={SemesterForm} options={form('học kỳ')} />
-                <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ học sinh', presentation: 'modal' }} />
+                <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ sinh viên', presentation: 'modal' }} />
                 <Stack.Screen name="SubjectList" component={SubjectListScreen} options={{ title: 'Môn học & điểm' }} />
                 <Stack.Screen name="SubjectDetail" component={SubjectDetail} options={{ title: 'Chi tiết môn học' }} />
                 <Stack.Screen name="SubjectForm" component={SubjectForm} options={form('môn học')} />

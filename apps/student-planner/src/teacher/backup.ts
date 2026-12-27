@@ -30,7 +30,7 @@ export async function exportBackup() {
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
   await file.write(json);
-  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Sao lưu dữ liệu giáo viên' });
+  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Sao lưu dữ liệu giảng viên' });
 }
 
 /** Chọn tệp sao lưu và trả về nội dung (undefined nếu hủy) */
@@ -46,7 +46,7 @@ export async function pickBackupText(): Promise<string | undefined> {
 export function restoreBackup(json: string): string | null {
   let d: any;
   try { d = JSON.parse(json); } catch { return 'Nội dung không phải JSON hợp lệ.'; }
-  if (d?.app !== APP) return 'Đây không phải bản sao lưu dữ liệu giáo viên.';
+  if (d?.app !== APP) return 'Đây không phải bản sao lưu dữ liệu giảng viên.';
   const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? v : []);
   const obj = <T extends object>(v: unknown): T => (v && typeof v === 'object' && !Array.isArray(v) ? v as T : {} as T);
   const semesters = arr<TeacherSemester>(d.semesters).filter((x) => x?.id && x?.name);

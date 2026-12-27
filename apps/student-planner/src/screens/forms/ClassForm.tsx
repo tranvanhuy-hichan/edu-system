@@ -1,6 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { showAlert } from '../../dialog';
 import { DateTimeField } from '../../DateTimeField';
 import { useStore } from '../../store';
@@ -95,7 +95,7 @@ export default function ClassForm() {
         <Input icon="location-outline" accessibilityLabel="Phòng học" placeholder="VD: A2-301" value={room} onChangeText={setRoom} containerStyle={{ marginBottom: 0 }} />
       </FormCard>
 
-      <Text style={[s.sub, { textAlign: 'center', marginBottom: 10 }]}>Ứng dụng nhắc bạn trước giờ học và lặp lại hằng tuần.</Text>
+      <Text style={[s.sub, { textAlign: 'center', marginBottom: 10 }]}>{Platform.OS === 'web' ? 'Lịch lặp lại hằng tuần. Nhắc trước giờ học chỉ có trên app Android và iOS.' : 'Ứng dụng nhắc bạn trước giờ học và lặp lại hằng tuần.'}</Text>
       <ErrorText text={error} />
       <FormActions submitLabel={id ? 'Lưu thay đổi' : 'Thêm tiết học'} onSubmit={submit} onCancel={() => nav.goBack()} />
     </ScrollView>

@@ -29,6 +29,7 @@ import QuizScreen from './src/screens/QuizScreen';
 import ExamDetail from './src/screens/details/ExamDetail';
 import ExamForm from './src/screens/forms/ExamForm';
 import { loadApiKey } from './src/ai';
+import PriorForm from './src/screens/forms/PriorForm';
 import ProfileForm from './src/screens/forms/ProfileForm';
 import SemesterForm from './src/screens/forms/SemesterForm';
 import { profileComplete, useStore } from './src/store';
@@ -140,6 +141,7 @@ export default function App() {
                 <Stack.Screen name="ExamForm" component={ExamForm} options={form('kỳ thi')} />
                 <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Ôn tập' }} />
                 <Stack.Screen name="WeeklyReview" component={WeeklyReviewScreen} options={{ title: 'Tổng kết tuần' }} />
+                <Stack.Screen name="Prior" component={PriorForm} options={{ title: 'Điểm tích lũy', presentation: 'modal' }} />
                 <Stack.Screen name="SemesterList" component={SemesterListScreen} options={{ title: 'Học kỳ' }} />
                 <Stack.Screen name="SemesterForm" component={SemesterForm} options={form('học kỳ')} />
                 <Stack.Screen name="Profile" component={ProfileForm} options={{ title: 'Hồ sơ sinh viên', presentation: 'modal' }} />

@@ -19,6 +19,7 @@
 
 **Học kỳ & hồ sơ**
 - Nhiều học kỳ: môn học, lịch, bài tập và ghi chú tách riêng theo kỳ; có thể lưu trữ kỳ cũ.
+- Sinh viên năm 2 trở đi nhập được GPA và số tín chỉ tích lũy của các kỳ trước để điểm tích lũy tính đúng.
 - Điểm trung bình từng học kỳ và các học kỳ, thang 4, kèm xếp loại (Xuất sắc, Giỏi, Khá, Trung bình, Yếu, Kém).
 - Hồ sơ sinh viên (họ tên, mã sinh viên, trường, lớp sinh hoạt); app nhắc điền khi mở lần đầu.
 

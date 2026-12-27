@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { FlatList, Text, View } from 'react-native';
 import { useScoped, useStore } from '../store';
-import { computeAvg, rank, subjectResult } from '../utils';
+import { computeAvg, cumulative, rank, subjectResult } from '../utils';
 import { Empty, FAB, Icon, ListRow, useColors, useS } from '../ui';
 
 export default function SubjectListScreen() {
@@ -12,8 +12,8 @@ export default function SubjectListScreen() {
   const c = useColors();
 
   const g = computeAvg(subjects);
-  const cumAll = computeAvg(all);
-  const cum = cumAll.final.credits ? cumAll.final : cumAll.provisional;
+  const prior = useStore((st) => st.settings.prior);
+  const cum = cumulative(all, prior);
   const hasFinal = g.final.credits > 0;
   const shown = hasFinal ? g.final : g.provisional;
 
@@ -38,7 +38,7 @@ export default function SubjectListScreen() {
             </View>
             <Text style={[s.sub, { marginTop: 2 }]}>
               {subjects.length} môn học{shown.credits ? ` · ${shown.credits} tín chỉ · Hệ 10: ${shown.avg10.toFixed(2)}` : ''}
-              {all.length > subjects.length && cum.credits > 0 ? ` · Tích lũy ${cum.avg4.toFixed(2)}` : ''}
+              {(prior || all.length > subjects.length) && cum.credits > 0 ? ` · Tích lũy ${cum.avg4.toFixed(2)}` : ''}
             </Text>
             {g.partial > 0 && shown.credits > 0 && (
               <Text style={[s.sub, { fontSize: 12 }]}>

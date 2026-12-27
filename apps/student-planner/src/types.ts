@@ -105,6 +105,7 @@ export type Settings = {
   morningSummary: boolean;
   morningTime: string; // HH:MM
   aiModel: string; // mô hình Gemini dùng cho trợ lý AI
+  prior?: { gpa4: number; credits: number }; // tích lũy của các kỳ học trước, không nhập môn vào app
 };
 
 export type ExamKind = 'midterm' | 'final' | 'other';

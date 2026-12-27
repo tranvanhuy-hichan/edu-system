@@ -193,7 +193,9 @@ function StudentSettings() {
           onPress={() => nav.navigate('Profile')}
           right={!profileComplete(profile) ? <Icon name="alert-circle" size={20} color={c.warning} /> : undefined}
         />
-        <Row icon="school-outline" label="Học kỳ" hint={`${semester?.name ?? '—'} · ${semesters.length} học kỳ`} last onPress={() => nav.navigate('SemesterList')} />
+        <Row icon="school-outline" label="Học kỳ" hint={`${semester?.name ?? '—'} · ${semesters.length} học kỳ`} onPress={() => nav.navigate('SemesterList')} />
+        <Row icon="ribbon-outline" label="Điểm tích lũy các kỳ trước" last onPress={() => nav.navigate('Prior')}
+          hint={settings.prior ? `GPA ${settings.prior.gpa4.toFixed(2)} · ${settings.prior.credits} tín chỉ` : 'Dành cho sinh viên năm 2 trở đi'} />
       </Group>
 
       <Group title="Giao diện">

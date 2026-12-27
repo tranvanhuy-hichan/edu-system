@@ -125,6 +125,15 @@ export function computeAvg(subjects: Subject[]) {
   return { final: calc(rows.filter((r) => r.complete)), provisional: calc(rows), partial: rows.filter((r) => !r.complete).length };
 }
 
+/** GPA tích lũy: các môn nhập trong app cộng với số liệu các kỳ trước, theo trọng số tín chỉ */
+export function cumulative(subjects: Subject[], prior?: { gpa4: number; credits: number }) {
+  const all = computeAvg(subjects);
+  const app = all.final.credits ? all.final : all.provisional;
+  const credits = app.credits + (prior?.credits ?? 0);
+  const avg4 = credits ? (app.avg4 * app.credits + (prior ? prior.gpa4 * prior.credits : 0)) / credits : 0;
+  return { credits, avg4, app };
+}
+
 /** Điểm trung bình cần đạt ở các cột còn lại để môn đạt mức `target`; undefined nếu không còn cột trống */
 export function neededAverage(cols: GradeColumn[], target: number): number | undefined {
   const totalW = cols.reduce((a, g) => a + g.weight, 0);

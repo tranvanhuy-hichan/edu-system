@@ -1,19 +1,19 @@
 import { useNavigation } from '@react-navigation/native';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useStore } from '../store';
-import { computeAvg, rank } from '../utils';
+import { computeAvg, cumulative, rank } from '../utils';
 import { Empty, FAB, Icon, ListRow, Pill, useColors, useS } from '../ui';
 
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' }) : undefined);
 
 export default function SemesterListScreen() {
   const { semesters, currentSemesterId, subjects, setCurrentSemester } = useStore();
+  const prior = useStore((st) => st.settings.prior);
   const nav = useNavigation<any>();
   const s = useS();
   const c = useColors();
 
-  const all = computeAvg(subjects);
-  const cum = all.final.credits ? all.final : all.provisional;
+  const cum = cumulative(subjects, prior);
   const sorted = [...semesters].sort((a, b) => Number(a.archived) - Number(b.archived) || (b.start ?? '').localeCompare(a.start ?? ''));
 
   return (
@@ -24,7 +24,7 @@ export default function SemesterListScreen() {
         keyExtractor={(x) => x.id}
         ListHeaderComponent={
           <View style={{ marginBottom: 8, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: c.border }}>
-            <Text style={s.kicker}>Điểm trung bình các học kỳ</Text>
+            <Text style={s.kicker}>Điểm trung bình tích lũy</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
               {cum.credits ? (
                 <>
@@ -35,7 +35,13 @@ export default function SemesterListScreen() {
                 <Text style={[s.sub, { marginTop: 6 }]}>Nhập điểm cho các môn học để tính điểm trung bình.</Text>
               )}
             </View>
-            <Text style={[s.sub, { marginTop: 2 }]}>{semesters.length} học kỳ · {subjects.length} môn học{cum.credits ? ` · ${cum.credits} tín chỉ · Hệ 10: ${cum.avg10.toFixed(2)}` : ''}</Text>
+            <Text style={[s.sub, { marginTop: 2 }]}>{semesters.length} học kỳ · {subjects.length} môn học{cum.credits ? ` · ${cum.credits} tín chỉ` : ''}{cum.app.credits ? ` · Hệ 10${prior ? ' (kỳ trong app)' : ''}: ${cum.app.avg10.toFixed(2)}` : ''}</Text>
+            <Pressable accessibilityRole="button" onPress={() => nav.navigate('Prior')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
+              <Icon name={prior ? 'create-outline' : 'add-circle-outline'} size={18} color={c.primary} />
+              <Text style={{ flex: 1, color: c.primary, fontWeight: '700', fontSize: 13 }}>
+                {prior ? `Các kỳ trước: ${prior.gpa4.toFixed(2)} · ${prior.credits} tín chỉ` : 'Nhập điểm tích lũy các kỳ đã học trước'}
+              </Text>
+            </Pressable>
           </View>
         }
         ListEmptyComponent={<Empty icon="school-outline" text="Chưa có học kỳ nào" />}
